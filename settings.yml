@@ -15,7 +15,7 @@ custom_fields:
 - keyname: doesnt_matter
   name: About This Plugin
   field_type: author_bio
-  description: Shows the next live connections for up to three of your own routes on Swiss public transport (train, tram, bus, ship, cableway), merged into one list with delays, the number of changes and when to leave based on your walking time per route. Data from transport.opendata.ch. Originally created by David M., a public transport enthusiast, as a station departure board; updated by Jens-Christian Fischer to use polling, later reworked into a route-based board.
+  description: Shows the next live connections for up to three of your own routes on Swiss public transport (train, tram, bus, ship, cableway), merged into one list with departure and arrival times, delays and the number of changes. Data from transport.opendata.ch. Originally created by David M., a public transport enthusiast, as a station departure board; updated by Jens-Christian Fischer to use polling, later reworked into a route-based board.
   github_url: https://github.com/acoster/sbb-stationboard
 - keyname: board_title
   field_type: string
@@ -31,13 +31,6 @@ custom_fields:
   field_type: string
   name: Route 1 – To
   description: The stop you travel to (station ID or name).
-- keyname: route_1_walking_time
-  field_type: number
-  placeholder: '5'
-  name: Route 1 – Walking time
-  description: Minutes it takes you to walk to this route's departure stop (e.g. 5).
-  help_text: Subtracted from the departure time to show when to leave ("Leave at" column).
-  optional: true
 - keyname: route_2_from
   field_type: string
   name: Route 2 – From
@@ -48,13 +41,6 @@ custom_fields:
   name: Route 2 – To
   description: The stop you travel to (station ID or name).
   optional: true
-- keyname: route_2_walking_time
-  field_type: number
-  placeholder: '5'
-  name: Route 2 – Walking time
-  description: Minutes it takes you to walk to this route's departure stop (e.g. 5).
-  help_text: Subtracted from the departure time to show when to leave ("Leave at" column).
-  optional: true
 - keyname: route_3_from
   field_type: string
   name: Route 3 – From
@@ -64,13 +50,6 @@ custom_fields:
   field_type: string
   name: Route 3 – To
   description: The stop you travel to (station ID or name).
-  optional: true
-- keyname: route_3_walking_time
-  field_type: number
-  placeholder: '5'
-  name: Route 3 – Walking time
-  description: Minutes it takes you to walk to this route's departure stop (e.g. 5).
-  help_text: Subtracted from the departure time to show when to leave ("Leave at" column).
   optional: true
 - keyname: direct
   field_type: select

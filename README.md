@@ -7,7 +7,6 @@ A TRMNL e-ink display plugin showing the next live connections for up to three r
 - **Route-based** - configure up to three routes (from → to) and see only the connections that serve them
 - **Multiple layout variants** - optimized for full screen, half screen (horizontal/vertical), and quadrant displays
 - **One merged list** - connections from all routes are combined and sorted by departure time
-- **Walking time calculation** - shows when you need to leave to catch your connection
 - **Delay tracking** - displays real-time delay information
 - **Customizable display** - abbreviate station names, hide words, optional color mode
 - **Icon-based transport types** - visual indicators for trains, trams, buses, ships, and cable cars
@@ -62,7 +61,6 @@ Station names also work, but they are matched loosely and are passed into the UR
 |-------|-------------|---------|
 | **Title** | Text shown in the title bar | `Commute` |
 | **Route 1 – From / To** | Origin and destination of the first route (required) | `8503000` → `8506000` |
-| **Route N – Walking time** | Minutes to walk to that route's departure stop | `5` |
 | **Route 2, Route 3** | Optional additional routes | |
 | **Direct Only** | Only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | `Yes` or `No` |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
@@ -75,7 +73,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 
 - Transport icon and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`)
 - The route ("Route" column): your destination, prefixed with the origin when routes start at different stations, and with the number of changes if any
-- Scheduled departure, delay, arrival at your destination (the forecast arrival when the API has one), and the time you need to leave ("Leave at" = expected departure minus that route's walking time)
+- Scheduled departure, delay, and arrival at your destination (the forecast arrival when the API has one)
 
 **Abbreviate station names:**
 ```

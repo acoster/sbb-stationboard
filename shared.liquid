@@ -22,9 +22,9 @@
     cablewayIcon: {{ cfv.cableway_icon | default: "Gondola" | json }},
     color: {{ color_enabled | json }} === 'true',
     routes: [
-      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }}, walkingTime: {{ cfv.route_1_walking_time | default: 0 | json }} },
-      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }}, walkingTime: {{ cfv.route_2_walking_time | default: 0 | json }} },
-      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }}, walkingTime: {{ cfv.route_3_walking_time | default: 0 | json }} }
+      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }} },
+      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }} },
+      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }} }
     ]
   };
 
@@ -179,8 +179,7 @@
           fromName: c?.from?.station?.name || route.from,
           toName: c?.to?.station?.name || route.to,
           // Prefer the API's transfer count; fall back to counting vehicle legs
-          transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1)),
-          walkingTime: toInt(route.walkingTime, 0)
+          transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1))
         };
         // The connections endpoint has no direct-only parameter, so filter here
         if (CONFIG.directOnly && item.transfers > 0) continue;
@@ -197,7 +196,7 @@
   function renderDepartures(maxRows, labelSize) {
     const tbody = document.getElementById('departures-body');
     const message = text =>
-      `<tr><td colspan="7"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
+      `<tr><td colspan="6"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
       tbody.innerHTML = message('No route configured.');
@@ -236,7 +235,6 @@
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${sign}${delayMinutes} min</span>`;
       }
 
-      const losUm = new Date(c.actual.getTime() - c.walkingTime * 60000);
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
@@ -250,7 +248,6 @@
           <td class="col-abfahrt"><span class="label label--${labelSize} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
           <td class="col-arrival"><span class="label label--${labelSize} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
-          <td class="col-losum"><span class="label label--${labelSize} time">${fmt(losUm)}</span></td>
         </tr>
       `;
       shown++;
@@ -292,21 +289,18 @@
   .table td.col-linie,
   .table td.col-abfahrt,
   .table td.col-delay,
-  .table td.col-arrival,
-  .table td.col-losum {
+  .table td.col-arrival {
     vertical-align: middle;
   }
 
   /* Right-aligned header columns */
   .table th.col-abfahrt,
-  .table th.col-arrival,
-  .table th.col-losum {
+  .table th.col-arrival {
     text-align: right !important;
   }
 
   .table th.col-abfahrt .title,
-  .table th.col-arrival .title,
-  .table th.col-losum .title {
+  .table th.col-arrival .title {
     display: block;
     text-align: right !important;
     margin: 0;

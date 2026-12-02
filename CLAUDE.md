@@ -44,7 +44,7 @@ Each layout file contains:
 
 1. **HTML structure**
    - Flexbox layout with table for connections
-   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast), "Leave at" time
+   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast)
    - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
@@ -79,7 +79,6 @@ Each layout file contains:
 - Color mode: red SBB logo, blue transport icons
 
 **Time Handling**
-- Walking time per route: "leave by" time = expected departure (with delay) minus that route's walking time
 - Minimum departure offset: hide connections whose expected departure is less than N minutes away
 - Delay display: shows +/- minutes from scheduled time
 - Swiss timezone (Europe/Zurich) for all time rendering
@@ -106,7 +105,7 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 ### Custom Fields
 
 - `board_title` - title bar text (default "Connections")
-- `route_N_from`, `route_N_to`, `route_N_walking_time` (N = 1..3) - routes and the walking time to each route's origin
+- `route_N_from`, `route_N_to` (N = 1..3) - routes
 - `direct` (select, `'0'` / `'1'`; `yes`/`true`/`ja` also accepted) - direct connections only, applied in `collectConnections()`
 - `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
@@ -143,8 +142,8 @@ When modifying the JavaScript:
 ### Layout Adjustments
 
 Column widths are defined in CSS variables:
-- Full screen: `col-linie: 31%`, `col-abfahrt: 12%`, `col-delay: 14%`, `col-arrival: 14%`, `col-losum: 14%`
-- Quadrant: `col-linie: 20%`, `col-abfahrt: 13%`, `col-delay: 15%`, `col-arrival: 13%`, `col-losum: 10%`
+- Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
+- Quadrant: `col-linie: 27%`, `col-abfahrt: 14%`, `col-delay: 16%`, `col-arrival: 14%`
 
 Text sizes controlled by class:
 - Full: `label--big`, `title--big`

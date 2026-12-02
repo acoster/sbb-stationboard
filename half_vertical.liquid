@@ -15,14 +15,12 @@
             <!-- Column 5: Delay – screen readers only -->
             <th class="col-delay"><span class="sr-only">Delay</span></th>
             <!-- Column 6: Arrives – visible, right-aligned -->
-            <th class="col-arrival"><span class="title title--small">Arr.</span></th>
-            <!-- Column 7: Leave at – visible -->
-            <th class="col-losum"><span class="title title--small">Leave</span></th>
+            <th class="col-arrival"><span class="title title--small">Arrives</span></th>
           </tr>
         </thead>
         <tbody id="departures-body">
           <tr>
-            <td colspan="7"><span class="label label--small">Loading…</span></td>
+            <td colspan="6"><span class="label label--small">Loading…</span></td>
           </tr>
         </tbody>
       </table>
@@ -46,11 +44,10 @@
   /* Column widths for half vertical layout */
   .col-sym    { width:8%;  text-align:left; }
   .col-lineno { width:10%; text-align:left; }
-  .col-linie  { width:20%; text-align:left; }
-  .col-abfahrt{ width:13%; text-align:right; padding-right:0 !important; white-space:nowrap; }
-  .col-delay  { width:15%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
-  .col-arrival{ width:13%;  text-align:right; white-space:nowrap; }
-  .col-losum  { width:10%; text-align:right; padding-right:1px !important; white-space:nowrap; }
+  .col-linie  { width:27%; text-align:left; }
+  .col-abfahrt{ width:14%; text-align:right; padding-right:0 !important; white-space:nowrap; }
+  .col-delay  { width:16%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-arrival{ width:14%;  text-align:right; padding-right:1px !important; white-space:nowrap; }
 </style>
 
 <script>
