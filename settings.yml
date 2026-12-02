@@ -13,111 +13,111 @@ polling_body: ''
 id: 166116
 custom_fields:
 - keyname: doesnt_matter
-  name: Über dieses Plugin
+  name: About This Plugin
   field_type: author_bio
-  description: Zeigt die nächsten Live-Verbindungen für bis zu drei eigene Routen im Schweizer ÖV (Zug, Tram, Bus, Schiff, Seilbahn) in einer gemeinsamen Liste, mit Verspätungen, Anzahl Umstiege und dem Zeitpunkt, zu dem du losgehen musst, basierend auf dem Fussweg pro Route. Daten von transport.opendata.ch. Ursprünglich von David M., einem ÖV-Enthusiasten, als Abfahrtstafel erstellt; von Jens-Christian Fischer auf Polling umgestellt; später zu einer routenbasierten Anzeige umgebaut.
+  description: Shows the next live connections for up to three of your own routes on Swiss public transport (train, tram, bus, ship, cableway), merged into one list with delays, the number of changes and when to leave based on your walking time per route. Data from transport.opendata.ch. Originally created by David M., a public transport enthusiast, as a station departure board; updated by Jens-Christian Fischer to use polling, later reworked into a route-based board.
   github_url: https://github.com/acoster/sbb-stationboard
 - keyname: board_title
   field_type: string
-  name: Titel
-  default: Verbindungen
-  description: Anzeigename in der Titelleiste (z.B. Arbeitsweg)
+  name: Title
+  default: Connections
+  description: Text shown in the title bar (e.g. Commute)
   optional: true
 - keyname: route_1_from
   field_type: string
-  name: Route 1 – Abfahrt
-  description: Haltestelle, ab der du fährst. Am zuverlässigsten ist die ID der Haltestelle (z.B. 8503000 für Zürich HB), siehe <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  name: Route 1 – From
+  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); look it up at <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
 - keyname: route_1_to
   field_type: string
-  name: Route 1 – Ziel
-  description: Haltestelle, zu der du fährst (ID oder Name).
+  name: Route 1 – To
+  description: The stop you travel to (station ID or name).
 - keyname: route_1_walking_time
   field_type: number
   placeholder: '5'
-  name: Route 1 – Fussweg
-  description: Minuten Fussweg bis zur Abfahrtshaltestelle dieser Route (z.B. 5).
-  help_text: Wird für die Spalte „Los um“ von der Abfahrtszeit abgezogen.
+  name: Route 1 – Walking time
+  description: Minutes it takes you to walk to this route's departure stop (e.g. 5).
+  help_text: Subtracted from the departure time to show when to leave ("Leave at" column).
   optional: true
 - keyname: route_2_from
   field_type: string
-  name: Route 2 – Abfahrt
-  description: Haltestelle, ab der du fährst. Am zuverlässigsten ist die ID der Haltestelle (z.B. 8503000 für Zürich HB), siehe <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  name: Route 2 – From
+  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); look it up at <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
   optional: true
 - keyname: route_2_to
   field_type: string
-  name: Route 2 – Ziel
-  description: Haltestelle, zu der du fährst (ID oder Name).
+  name: Route 2 – To
+  description: The stop you travel to (station ID or name).
   optional: true
 - keyname: route_2_walking_time
   field_type: number
   placeholder: '5'
-  name: Route 2 – Fussweg
-  description: Minuten Fussweg bis zur Abfahrtshaltestelle dieser Route (z.B. 5).
-  help_text: Wird für die Spalte „Los um“ von der Abfahrtszeit abgezogen.
+  name: Route 2 – Walking time
+  description: Minutes it takes you to walk to this route's departure stop (e.g. 5).
+  help_text: Subtracted from the departure time to show when to leave ("Leave at" column).
   optional: true
 - keyname: route_3_from
   field_type: string
-  name: Route 3 – Abfahrt
-  description: Haltestelle, ab der du fährst. Am zuverlässigsten ist die ID der Haltestelle (z.B. 8503000 für Zürich HB), siehe <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  name: Route 3 – From
+  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); look it up at <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
   optional: true
 - keyname: route_3_to
   field_type: string
-  name: Route 3 – Ziel
-  description: Haltestelle, zu der du fährst (ID oder Name).
+  name: Route 3 – To
+  description: The stop you travel to (station ID or name).
   optional: true
 - keyname: route_3_walking_time
   field_type: number
   placeholder: '5'
-  name: Route 3 – Fussweg
-  description: Minuten Fussweg bis zur Abfahrtshaltestelle dieser Route (z.B. 5).
-  help_text: Wird für die Spalte „Los um“ von der Abfahrtszeit abgezogen.
+  name: Route 3 – Walking time
+  description: Minutes it takes you to walk to this route's departure stop (e.g. 5).
+  help_text: Subtracted from the departure time to show when to leave ("Leave at" column).
   optional: true
 - keyname: direct
   field_type: select
   options:
-  - Nein: '0'
-  - Ja: '1'
+  - 'No': '0'
+  - 'Yes': '1'
   default: '0'
-  name: Nur direkte Verbindungen
-  description: "(ohne Umsteigen)"
-  help_text: Wähle „Ja“, um nur Verbindungen ohne Umsteigen anzuzeigen.
+  name: Direct connections only
+  description: "(no changes)"
+  help_text: Choose "Yes" to only show connections without changes.
 - keyname: target_hidewords
   field_type: text
   placeholder: Zürich, Bern
-  name: Einzelne Wörter im Fahrplan ausblenden
-  description: "(z.B. Bahnhof, Zürich, ZOB, City)"
-  help_text: Gib Wörter ein, die du in der Tabelle ausblenden möchtest. (Mit Kommas getrennt)
+  name: Hide words in station names
+  description: "(e.g. Bahnhof, Zürich, ZOB, City)"
+  help_text: Words to remove from the station names in the table. (Comma-separated)
   optional: true
 - keyname: target_abbreviations
   field_type: text
   placeholder: Bahnhof=Bhf., Zürich=ZH
-  name: Einzelne Wörter im Fahrplan abkürzen
-  description: "(z.B. Basel=BS, Stauffacher=Stauff., Barfüsserplatz=Barfi)"
-  help_text: Gib an, welche Wörter du in der Tabelle wie abkürzen möchtest. (Mit Kommas getrennt)
+  name: Abbreviate words in station names
+  description: "(e.g. Basel=BS, Stauffacher=Stauff., Barfüsserplatz=Barfi)"
+  help_text: Words to abbreviate in the table, as Word=Abbreviation. (Comma-separated)
   optional: true
 - keyname: minDepartureOffset
   field_type: number
   placeholder: '10'
-  name: Zeitfilter für Abfahrtsanzeige
-  description: Alle Abfahrten, die weniger als die angegebenen Minuten in der Zukunft liegen, werden ausgeblendet.
-  help_text: Gib zum Beispiel 10 ein, damit das Gerät die früheste angezeigte Abfahrt in 10 Minuten angibt.
+  name: Minimum time until departure
+  description: Connections departing in fewer than this many minutes are hidden.
+  help_text: For example, enter 10 so the earliest connection shown departs in 10 minutes or later.
 - keyname: cableway_icon
   field_type: select
   options:
-  - Zahnradbahn
-  - Gondel
-  default: Gondel
-  name: Bevorzugtes Seilbahn-Icon
-  description: "(Zahnradbahn oder Gondel)"
-  help_text: Wähle „Zahnradbahn“ oder „Gondel“ für dein favorisiertes Icon.
+  - Funicular
+  - Gondola
+  default: Gondola
+  name: Cableway icon
+  description: "(Funicular or Gondola)"
+  help_text: Choose which icon to use for cableways.
 - keyname: color
   field_type: select
   options:
-  - Nein: 'false'
-  - Ja: 'true'
+  - 'No': 'false'
+  - 'Yes': 'true'
   default: 'false'
-  name: Farbmodus
-  description: "(für Farbdisplays: rotes SBB-Logo, blaue Verkehrsmittel-Symbole)"
-  help_text: Wähle „Ja“, um das SBB-Logo in Rot und die Verkehrsmittel-Symbole in Blau darzustellen.
-name: SBB Verbindungen
+  name: Color mode
+  description: "(for color displays: red SBB logo, blue transport icons)"
+  help_text: Choose "Yes" to show the SBB logo in red and the transport icons in blue.
+name: SBB Connections
 refresh_interval: 15

@@ -44,7 +44,7 @@ Each layout file contains:
 
 1. **HTML structure**
    - Flexbox layout with table for connections
-   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time, delay, "leave by" time
+   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, "Leave at" time
    - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
@@ -105,13 +105,13 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 
 ### Custom Fields
 
-- `board_title` - title bar text (default "Verbindungen")
+- `board_title` - title bar text (default "Connections")
 - `route_N_from`, `route_N_to`, `route_N_walking_time` (N = 1..3) - routes and the walking time to each route's origin
-- `direct` (select, `'0'` / `'1'`; `Ja`/`true` also accepted) - direct connections only, applied in `collectConnections()`
+- `direct` (select, `'0'` / `'1'`; `yes`/`true`/`ja` also accepted) - direct connections only, applied in `collectConnections()`
 - `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
-- `cableway_icon` (select, `Gondel` / `Zahnradbahn`)
+- `cableway_icon` (select, `Gondola` / `Funicular`; the older `Zahnradbahn` value is still recognised)
 - `color` (select, `'true'` / `'false'`) - red SBB logo (`sbb_logo_src`) and blue icons (`ICON_COLOR`, icons8 URL color segment)
 
 ## Development Workflow
@@ -170,7 +170,7 @@ Text sizes controlled by class:
 
 **Adjust column spacing:**
 - Edit the specific layout file:
-  - Modify `--gap-45` CSS variable (controls space between Abfahrt and Delay columns)
+  - Modify `--gap-45` CSS variable (controls space between Departs and Delay columns)
   - Different layouts can have different spacing
 
 **Add new helper function:**
@@ -210,7 +210,7 @@ Text sizes controlled by class:
 - All code runs in TRMNL's sandboxed environment
 - Liquid variables are server-side rendered, JavaScript is client-side
 - Image assets use base64 data URIs or external icons8.com URLs
-- All text is in German (Swiss German conventions)
+- All user-facing text is in English; station names stay as the API returns them
 
 ## Architecture Changes
 

@@ -4,23 +4,23 @@
       <table class="table table--condensed table--compact" style="width:100%;margin:0;table-layout:fixed;">
         <thead>
           <tr>
-            <!-- Spalte 1: Symbol (5%) – Name nur im Code -->
-            <th class="col-sym"><span class="sr-only">Symbol</span></th>
-            <!-- Spalte 2: Liniennummer (7%) – Name nur im Code -->
-            <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
-            <!-- Spalte 3: Route (35%) – sichtbar -->
+            <!-- Column 1: Transport type (5%) – screen readers only -->
+            <th class="col-sym"><span class="sr-only">Transport type</span></th>
+            <!-- Column 2: Line (7%) – screen readers only -->
+            <th class="col-lineno"><span class="sr-only">Line</span></th>
+            <!-- Column 3: Route (35%) – visible -->
             <th class="col-linie"><span class="title title--small">Route</span></th>
-            <!-- Spalte 4: Abfahrt (18%) – sichtbar, rechtsbündig -->
-            <th class="col-abfahrt"><span class="title title--small">Abfahrt</span></th>
-            <!-- Spalte 5: Verspätung/Infos (15%) – Name nur im Code -->
-            <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
-            <!-- Spalte 6: Los (10%) – sichtbar, rechtsbündig -->
-            <th class="col-losum"><span class="title title--small">Los</span></th>
+            <!-- Column 4: Departs (18%) – visible, right-aligned -->
+            <th class="col-abfahrt"><span class="title title--small">Departs</span></th>
+            <!-- Column 5: Delay (15%) – screen readers only -->
+            <th class="col-delay"><span class="sr-only">Delay</span></th>
+            <!-- Column 6: Leave (10%) – visible, right-aligned -->
+            <th class="col-losum"><span class="title title--small">Leave</span></th>
           </tr>
         </thead>
         <tbody id="departures-body">
           <tr>
-            <td colspan="6"><span class="label label--small">Lade Daten…</span></td>
+            <td colspan="6"><span class="label label--small">Loading…</span></td>
           </tr>
         </tbody>
       </table>
@@ -38,7 +38,7 @@
 
 <!-- Layout-specific CSS -->
 <style>
-  :root { --gap-45: 10px; } /* kleiner Abstand zwischen Abfahrt (4) und Verspätung (5) */
+  :root { --gap-45: 10px; } /* small gap between Departs (4) and Delay (5) */
 
   /* Column widths for quadrant layout */
   .col-sym    { width:6%;   text-align:left; }

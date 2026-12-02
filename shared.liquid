@@ -6,20 +6,20 @@
   {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg==" %}
 {% endif %}
 {% assign cfv = trmnl.plugin_settings.custom_fields_values %}
-{% assign board_title = cfv.board_title | default: "Verbindungen" %}
+{% assign board_title = cfv.board_title | default: "Connections" %}
 
 <script>
   /* ================================================
-     SHARED CODE FOR SBB VERBINDUNGEN PLUGIN
+     SHARED CODE FOR SBB CONNECTIONS PLUGIN
      ================================================ */
 
   /* -------- Configuration (from plugin settings) -------- */
   const CONFIG = {
     minDepartureOffset: {{ cfv.minDepartureOffset | default: 0 | json }},
-    directOnly: ['1', 'ja', 'true'].includes(String({{ cfv.direct | default: "0" | json }}).trim().toLowerCase()),
+    directOnly: ['1', 'yes', 'true', 'ja'].includes(String({{ cfv.direct | default: "0" | json }}).trim().toLowerCase()),
     hidewords: {{ cfv.target_hidewords | default: "" | json }},
     abbreviations: {{ cfv.target_abbreviations | default: "" | json }},
-    cablewayIcon: {{ cfv.cableway_icon | default: "Gondel" | json }},
+    cablewayIcon: {{ cfv.cableway_icon | default: "Gondola" | json }},
     color: {{ color_enabled | json }} === 'true',
     routes: [
       { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }}, walkingTime: {{ cfv.route_1_walking_time | default: 0 | json }} },
@@ -94,10 +94,11 @@
   }
 
   function getCablewayIconHtml() {
-    if (String(CONFIG.cablewayIcon).toLowerCase() === 'zahnradbahn') {
-      return iconImg('ios', 'funicular', 'Zahnradbahn');
+    // 'Zahnradbahn' is the value stored by earlier versions of the plugin
+    if (['funicular', 'zahnradbahn'].includes(String(CONFIG.cablewayIcon).toLowerCase())) {
+      return iconImg('ios', 'funicular', 'Funicular');
     }
-    return iconImg('ios', 'cable-car', 'Gondel');
+    return iconImg('ios', 'cable-car', 'Gondola');
   }
 
   function getLineSymbol(category) {
@@ -196,7 +197,7 @@
       `<tr><td colspan="6"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
-      tbody.innerHTML = message('Keine Route konfiguriert.');
+      tbody.innerHTML = message('No route configured.');
       return;
     }
 
@@ -206,7 +207,7 @@
 
     const connections = collectConnections();
     if (connections.length === 0) {
-      tbody.innerHTML = message('Keine Verbindungen gefunden');
+      tbody.innerHTML = message('No connections found');
       return;
     }
 
@@ -236,7 +237,7 @@
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
-      if (c.transfers > 0) target += ` (${c.transfers}× umst.)`;
+      if (c.transfers > 0) target += ` (${c.transfers} ${c.transfers === 1 ? 'change' : 'changes'})`;
 
       rowsHtml += `
         <tr style="line-height:1.15;">
@@ -251,7 +252,7 @@
       shown++;
     }
 
-    tbody.innerHTML = shown > 0 ? rowsHtml : message('Keine passenden Verbindungen gefunden');
+    tbody.innerHTML = shown > 0 ? rowsHtml : message('No matching connections found');
   }
 </script>
 
