@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a **TRMNL plugin** that displays live Swiss public transport departure information (trains, trams, buses, ships, cable cars) on e-ink displays. The plugin polls the Swiss OpenData Transport API and renders stationboard data using Liquid templates with embedded JavaScript and CSS.
+This is a **TRMNL plugin** that displays the next live Swiss public transport connections (trains, trams, buses, ships, cable cars) for up to three user-defined routes on e-ink displays. The plugin polls the `connections` endpoint of the Swiss OpenData Transport API once per route and renders a merged list using Liquid templates with embedded JavaScript and CSS.
 
 **Key characteristics:**
 - Template-based architecture (Liquid templating language)
@@ -17,84 +17,82 @@ This is a **TRMNL plugin** that displays live Swiss public transport departure i
 ### Core Components
 
 **settings.yml** - Plugin configuration and metadata
-- Defines custom fields (station selection, filters, display options)
-- Configures polling strategy (GET request to transport.opendata.ch)
+- Defines custom fields (routes, display options)
+- Configures polling strategy (one GET URL per route to transport.opendata.ch, newline-separated)
 - Sets refresh interval (15 seconds)
 - Contains plugin metadata and help text
 
 **shared.liquid** - Common code shared across all layouts
+- Liquid: reads all custom fields; assigns `sbb_logo_src` and `board_title` for the layouts
+- `CONFIG` object (settings, via Liquid `json` filter) and `ROUTE_RESPONSES` (`IDX_0`..`IDX_2`)
 - JavaScript helper functions (isBlank, getData, parseCsv, esc, etc.)
 - Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
-- Text processing utilities (cleanTarget, formatLineNumber, getTargetPrefix)
+- Text processing utilities (cleanTarget, formatLineNumber)
+- collectConnections() - merges, de-duplicates and sorts connections from all routes
 - Main rendering function (renderDepartures) - parameterized for maxRows and labelSize
 - Common CSS utilities (sr-only, time, table base styles, column alignment)
 
 **Layout Templates** (*.liquid files)
-- `full.liquid` - Full screen layout (12 departures, big labels)
-- `half_horizontal.liquid` - Half screen horizontal layout (5 departures, big labels)
-- `half_vertical.liquid` - Half screen vertical layout (12 departures, big labels)
-- `quadrant.liquid` - Quarter screen layout (5 departures, big labels)
+- `full.liquid` - Full screen layout (12 connections, big labels)
+- `half_horizontal.liquid` - Half screen horizontal layout (5 connections, big labels)
+- `half_vertical.liquid` - Half screen vertical layout (12 connections, big labels)
+- `quadrant.liquid` - Quarter screen layout (5 connections, big labels)
 
 ### Template Structure
 
 Each layout file contains:
 
-1. **Liquid variables** (lines 1-9)
-   - Extract user settings from `trmnl.plugin_settings.custom_fields_values`
-   - Examples: `station_name`, `station_id`, `walking_time`, filter configurations
-
-2. **HTML structure** (lines 11-48)
-   - Flexbox layout with table for departures
-   - Transport type icon column, line number, destination, departure time, delay, "leave by" time
-   - Title bar with station name and timestamp
+1. **HTML structure**
+   - Flexbox layout with table for connections
+   - Transport type icon column, line number, destination ("Ziel"), departure time, delay, "leave by" time
+   - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
-3. **Layout-specific CSS** (lines 50-62)
+2. **Layout-specific CSS**
    - Column widths (different for each layout variant)
    - CSS variable --gap-45 (spacing between columns)
-   - Text alignment and padding
 
-4. **Layout-specific JavaScript** (lines 64-82)
-   - Set data attributes from Liquid variables
-   - Inject stationboard data into window.stationboardData
-   - Call renderDepartures(maxRows, labelSize) with layout-specific parameters
+3. **Layout-specific JavaScript**
+   - Only the `renderDepartures(maxRows, labelSize)` call; settings and data come from `shared.liquid`
 
 ### Data Flow
 
 1. TRMNL automatically prepends `shared.liquid` to each layout file
-2. TRMNL polls `https://transport.opendata.ch/v1/stationboard?id={{station_id}}&limit=10`
-3. API returns JSON with stationboard data
-4. Liquid injects data into template: `{{ stationboard | json }}`
-5. JavaScript (from shared.liquid + layout file) processes entries (filtering, sorting, formatting)
+2. TRMNL polls one `https://transport.opendata.ch/v1/connections?from=…&to=…` URL per route (3 URLs)
+3. Each response is exposed to Liquid as `IDX_0`, `IDX_1`, `IDX_2`
+4. `shared.liquid` injects them into `ROUTE_RESPONSES` (`{{ IDX_0 | json }}` etc.) and settings into `CONFIG`
+5. JavaScript merges connections from configured routes, de-duplicates, sorts and filters by time
 6. HTML table is dynamically rendered in `#departures-body`
 
 ## Key Features
 
-**Transport Filtering**
-- Hide entire transport categories (train, tram, bus, ship, cableway)
-- Filter specific lines by line number + destination prefix
-- Category mapping: "IC", "IR", "S" → train group, "T" → tram, etc.
+**Routes**
+- Up to three routes (from → to); route 1 required, 2 and 3 optional
+- Unconfigured routes are ignored even though their URL is still polled
+- Optional direct-only mode (`direct=1` on the API)
+- When routes start at different stations, the origin is shown before the destination
 
 **Display Customization**
-- Hide words in destination names (e.g., remove "Zürich" or "Bahnhof")
-- Abbreviate destination words (e.g., "Bahnhof=Bhf.")
+- Hide words in station names (e.g., remove "Zürich" or "Bahnhof")
+- Abbreviate station words (e.g., "Bahnhof=Bhf.")
 - Configurable cableway icon (Gondola vs Funicular)
+- Color mode: red SBB logo, blue transport icons
 
 **Time Handling**
-- Walking time offset: calculates "leave by" time (Abfahrt minus walking time)
-- Minimum departure offset: hide departures less than N minutes away
+- Walking time offset: "leave by" time = expected departure (with delay) minus walking time
+- Minimum departure offset: hide connections whose expected departure is less than N minutes away
 - Delay display: shows +/- minutes from scheduled time
 - Swiss timezone (Europe/Zurich) for all time rendering
 
 **Layout Variants**
 - **full.liquid**: 12 rows, larger text (`label--big`, `title--big`)
-- **quadrant.liquid**: 5 rows, compact text (`label--small`, `title--small`), tighter columns
+- **quadrant.liquid**: 5 rows, `title--small` headers, tighter columns
 
 ## Configuration Reference
 
-### Station Configuration
+### Route Configuration
 
-Station IDs must be looked up manually via the Swiss OpenData Transport API:
+Each route has a `route_N_from` and `route_N_to` field. Station IDs are the most reliable value; look them up via:
 ```
 https://transport.opendata.ch/v1/locations?query=Basel
 ```
@@ -103,24 +101,18 @@ Common station IDs:
 - Zürich HB: `8503000`
 - Zürich, Im Hagacker: `8591209`
 
-### Filter Formats
+Values are inserted into the polling URL as-is (not URL-encoded), so names with spaces may fail.
 
-**transport_hidegroups** (comma-separated)
-- Categories: `train`, `tram`, `bus`, `ship`, `cableway`
-- Specific types: `IC`, `IR`, `S`, `RE`, `ICE`, `EXT`, `bus`, `tram`
+### Custom Fields
 
-**linetarget_filter** (comma-separated)
-- Format: `{lineNumber}{first3CharsOfDestination}`
-- Example: `11Auz` filters line 11 to Auzelg, `14Tri` filters line 14 to Triemli
-
-**target_hidewords** (comma-separated)
-- Words to remove from destination names
-- Example: `Zürich, Bahnhof, City`
-- Safety: won't remove if part of "X Y Bahnhof" pattern
-
-**target_abbreviations** (comma-separated key=value pairs)
-- Format: `FullWord=Abbr`
-- Example: `Bahnhof=Bhf., Stauffacher=Stauff.`
+- `board_title` - title bar text (default "Verbindungen")
+- `route_1_from`, `route_1_to`, `route_2_*`, `route_3_*` - routes
+- `direct` (select, `'0'` / `'1'`) - direct connections only
+- `walking_time`, `minDepartureOffset` - minutes
+- `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
+- `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
+- `cableway_icon` (select, `Gondel` / `Zahnradbahn`)
+- `color` (select, `'true'` / `'false'`) - red SBB logo (`sbb_logo_src`) and blue icons (`ICON_COLOR`, icons8 URL color segment)
 
 ## Development Workflow
 
@@ -141,10 +133,11 @@ Common station IDs:
 
 When modifying the JavaScript:
 - **Common functions go in shared.liquid** (helper functions, icon mapping, etc.)
-- **Layout-specific code goes in layout files** (data attributes, renderDepartures call)
-- Helper functions: `isBlank()`, `getData()`, `parseCsv()`, `esc()`, `toInt()`
+- **Layout-specific code goes in layout files** (the renderDepartures call)
+- Settings: read them from `CONFIG`; add new fields to the `CONFIG` object in `shared.liquid`
+- Helper functions: `isBlank()`, `parseCsv()`, `esc()`, `toInt()`, `parseDate()`
 - Category mapping: `mapCategoryToGroup()` converts types to groups
-- Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs
+- Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs via `iconImg()`
 - Main rendering: `renderDepartures(maxRows, labelSize)` - called from each layout
 
 ### Layout Adjustments
@@ -159,14 +152,14 @@ Text sizes controlled by class:
 
 ### Common Tasks
 
-**Change max displayed departures:**
+**Change max displayed connections:**
 - Edit the `renderDepartures()` call in the specific layout file
 - Example: Change `renderDepartures(12, 'big')` to `renderDepartures(15, 'big')`
 
 **Add new transport icon:**
 - Edit `shared.liquid`:
   - Add category mapping in `mapCategoryToGroup()`
-  - Add icon URL in `getLineSymbol()`
+  - Add the icon in `getLineSymbol()` using `iconImg(style, name)`
   - Use icons8.com for consistency
 - Changes apply to all layouts automatically
 
@@ -189,21 +182,23 @@ Text sizes controlled by class:
 
 **Swiss OpenData Transport API**
 - Base URL: `https://transport.opendata.ch/v1/`
-- Endpoint: `stationboard?id={station_id}&limit={count}`
-- Response structure:
+- Endpoint: `connections?from={station}&to={station}&direct={0|1}&limit={count}` plus `fields[]` filters
+- Response structure (fields used by the plugin):
   ```
   {
-    stationboard: [
+    connections: [
       {
-        category: "IC",    // Transport type
-        number: "1",       // Line number
-        to: "Basel SBB",   // Destination
-        stop: {
-          departure: "2025-11-28T10:30:00+0100",  // ISO timestamp
-          prognosis: {
-            departure: "2025-11-28T10:33:00+0100"  // Actual time (with delay)
-          }
-        }
+        from: {
+          departure: "2025-11-28T10:30:00+0100",       // scheduled
+          prognosis: { departure: "2025-11-28T10:33:00+0100" },  // expected (may be null)
+          station: { name: "Zürich HB" }
+        },
+        to: { station: { name: "Winterthur" } },
+        transfers: 0,
+        sections: [
+          { journey: { category: "S", number: "12" } }, // null journey = walking section
+          ...
+        ]
       }
     ]
   }
