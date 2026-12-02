@@ -13,9 +13,9 @@ polling_body: ''
 id: 166116
 custom_fields:
 - keyname: doesnt_matter
-  name: About This Plugin
+  name: Über dieses Plugin
   field_type: author_bio
-  description: Shows the next live connections for up to three of your own routes on Swiss public transport (train, tram, bus, ship, cableway), merged into one list with delays, the number of changes and when to leave based on your walking time per route. Data from transport.opendata.ch. Originally created by David M., a public transport enthusiast, as a station departure board; updated by Jens-Christian Fischer to use polling, and reworked into a route-based board.
+  description: Zeigt die nächsten Live-Verbindungen für bis zu drei eigene Routen im Schweizer ÖV (Zug, Tram, Bus, Schiff, Seilbahn) in einer gemeinsamen Liste, mit Verspätungen, Anzahl Umstiege und dem Zeitpunkt, zu dem du losgehen musst, basierend auf dem Fussweg pro Route. Daten von transport.opendata.ch. Ursprünglich von David M., einem ÖV-Enthusiasten, als Abfahrtstafel erstellt; von Jens-Christian Fischer auf Polling umgestellt; später zu einer routenbasierten Anzeige umgebaut.
   github_url: https://github.com/acoster/sbb-stationboard
 - keyname: board_title
   field_type: string
@@ -116,8 +116,8 @@ custom_fields:
   - Nein: 'false'
   - Ja: 'true'
   default: 'false'
-  name: Farbiges SBB-Logo
+  name: Farbmodus
   description: "(für Farbdisplays: rotes SBB-Logo, blaue Verkehrsmittel-Symbole)"
   help_text: Wähle „Ja“, um das SBB-Logo in Rot und die Verkehrsmittel-Symbole in Blau darzustellen.
-name: SBB Swiss Stationboard
+name: SBB Verbindungen
 refresh_interval: 15

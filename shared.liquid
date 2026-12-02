@@ -10,7 +10,7 @@
 
 <script>
   /* ================================================
-     SHARED CODE FOR SBB SWISS STATIONBOARD PLUGIN
+     SHARED CODE FOR SBB VERBINDUNGEN PLUGIN
      ================================================ */
 
   /* -------- Configuration (from plugin settings) -------- */
@@ -95,9 +95,9 @@
 
   function getCablewayIconHtml() {
     if (String(CONFIG.cablewayIcon).toLowerCase() === 'zahnradbahn') {
-      return iconImg('ios', 'funicular', 'funicular');
+      return iconImg('ios', 'funicular', 'Zahnradbahn');
     }
-    return iconImg('ios', 'cable-car', 'cable-car');
+    return iconImg('ios', 'cable-car', 'Gondel');
   }
 
   function getLineSymbol(category) {

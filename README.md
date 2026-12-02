@@ -1,4 +1,4 @@
-# SBB Swiss Stationboard for TRMNL
+# SBB Verbindungen for TRMNL
 
 A TRMNL e-ink display plugin showing the next live connections for up to three routes you care about on Swiss public transport (trains, trams, buses, ships, cable cars).
 
