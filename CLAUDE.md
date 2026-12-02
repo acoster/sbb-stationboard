@@ -44,7 +44,7 @@ Each layout file contains:
 
 1. **HTML structure**
    - Flexbox layout with table for connections
-   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, "Leave at" time
+   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast), "Leave at" time
    - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
@@ -143,8 +143,8 @@ When modifying the JavaScript:
 ### Layout Adjustments
 
 Column widths are defined in CSS variables:
-- Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 20%`
-- Quadrant: `col-linie: 25%`, `col-abfahrt: 15%`, `col-delay: 20%`
+- Full screen: `col-linie: 31%`, `col-abfahrt: 12%`, `col-delay: 14%`, `col-arrival: 14%`, `col-losum: 14%`
+- Quadrant: `col-linie: 20%`, `col-abfahrt: 13%`, `col-delay: 15%`, `col-arrival: 13%`, `col-losum: 10%`
 
 Text sizes controlled by class:
 - Full: `label--big`, `title--big`
@@ -193,7 +193,11 @@ Text sizes controlled by class:
           prognosis: { departure: "2025-11-28T10:33:00+0100" },  // expected (may be null)
           station: { name: "Zürich HB" }
         },
-        to: { station: { name: "Winterthur" } },
+        to: {
+          arrival: "2025-11-28T10:52:00+0100",          // scheduled
+          prognosis: { arrival: null },                    // expected (may be null)
+          station: { name: "Winterthur" }
+        },
         transfers: 0,
         sections: [
           { journey: { category: "S", number: "12" } }, // null journey = walking section

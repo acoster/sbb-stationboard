@@ -75,7 +75,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 
 - Transport icon and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`)
 - The route ("Route" column): your destination, prefixed with the origin when routes start at different stations, and with the number of changes if any
-- Scheduled departure, delay, and the time you need to leave ("Leave at" = expected departure minus that route's walking time)
+- Scheduled departure, delay, arrival at your destination (the forecast arrival when the API has one), and the time you need to leave ("Leave at" = expected departure minus that route's walking time)
 
 **Abbreviate station names:**
 ```

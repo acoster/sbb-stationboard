@@ -4,23 +4,25 @@
       <table class="table table--condensed" style="width:100%;margin:0;table-layout:fixed;">
         <thead>
           <tr>
-            <!-- Column 1: Transport type (5% left) – screen readers only -->
+            <!-- Column 1: Transport type – screen readers only -->
             <th class="col-sym"><span class="sr-only">Transport type</span></th>
-            <!-- Column 2: Line (10% left) – screen readers only -->
+            <!-- Column 2: Line – screen readers only -->
             <th class="col-lineno"><span class="sr-only">Line</span></th>
-            <!-- Column 3: Route (40% left) – visible -->
+            <!-- Column 3: Route – visible -->
             <th class="col-linie"><span class="title title--big">Route</span></th>
-            <!-- Column 4: Departs (15% right) – visible -->
+            <!-- Column 4: Departs – visible -->
             <th class="col-abfahrt"><span class="title title--big">Departs</span></th>
-            <!-- Column 5: Delay (15% right) – screen readers only -->
+            <!-- Column 5: Delay – screen readers only -->
             <th class="col-delay"><span class="sr-only">Delay</span></th>
-            <!-- Column 6: Leave at (15% right) – visible -->
+            <!-- Column 6: Arrives – visible, right-aligned -->
+            <th class="col-arrival"><span class="title title--big">Arrives</span></th>
+            <!-- Column 7: Leave at – visible -->
             <th class="col-losum"><span class="title title--big">Leave at</span></th>
           </tr>
         </thead>
         <tbody id="departures-body">
           <tr>
-            <td colspan="6"><span class="label label--big">Loading…</span></td>
+            <td colspan="7"><span class="label label--big">Loading…</span></td>
           </tr>
         </tbody>
       </table>
@@ -45,10 +47,11 @@
   /* Column widths for half horizontal layout */
   .col-sym    { width:5%;  text-align:left; }
   .col-lineno { width:10%; text-align:left; }
-  .col-linie  { width:40%; text-align:left; }
-  .col-abfahrt{ width:15%; text-align:right; padding-right:0 !important; white-space:nowrap; }
-  .col-delay  { width:15%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
-  .col-losum  { width:15%; text-align:right; padding-right:2px !important; white-space:nowrap; }
+  .col-linie  { width:32%; text-align:left; }
+  .col-abfahrt{ width:13%; text-align:right; padding-right:0 !important; white-space:nowrap; }
+  .col-delay  { width:12%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-arrival{ width:14%;  text-align:right; white-space:nowrap; }
+  .col-losum  { width:14%; text-align:right; padding-right:2px !important; white-space:nowrap; }
 </style>
 
 <script>

@@ -165,12 +165,15 @@
         const scheduled = parseDate(c?.from?.departure);
         if (!scheduled) continue;
         const prognosis = parseDate(c?.from?.prognosis?.departure);
+        // Expected arrival when a forecast exists, otherwise the scheduled arrival
+        const arrival = parseDate(c?.to?.prognosis?.arrival) || parseDate(c?.to?.arrival);
         const sections = Array.isArray(c?.sections) ? c.sections : [];
         const journeys = sections.filter(s => s && s.journey).map(s => s.journey);
         const journey = journeys[0] || {};
         const item = {
           scheduled,
           actual: prognosis || scheduled,
+          arrival,
           category: journey.category || '',
           line: formatLineNumber(journey.category, journey.number),
           fromName: c?.from?.station?.name || route.from,
@@ -194,7 +197,7 @@
   function renderDepartures(maxRows, labelSize) {
     const tbody = document.getElementById('departures-body');
     const message = text =>
-      `<tr><td colspan="6"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
+      `<tr><td colspan="7"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
       tbody.innerHTML = message('No route configured.');
@@ -246,6 +249,7 @@
           <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(target)}</span></td>
           <td class="col-abfahrt"><span class="label label--${labelSize} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
+          <td class="col-arrival"><span class="label label--${labelSize} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
           <td class="col-losum"><span class="label label--${labelSize} time">${fmt(losUm)}</span></td>
         </tr>
       `;
@@ -288,17 +292,20 @@
   .table td.col-linie,
   .table td.col-abfahrt,
   .table td.col-delay,
+  .table td.col-arrival,
   .table td.col-losum {
     vertical-align: middle;
   }
 
   /* Right-aligned header columns */
   .table th.col-abfahrt,
+  .table th.col-arrival,
   .table th.col-losum {
     text-align: right !important;
   }
 
   .table th.col-abfahrt .title,
+  .table th.col-arrival .title,
   .table th.col-losum .title {
     display: block;
     text-align: right !important;
