@@ -31,6 +31,13 @@ custom_fields:
   field_type: string
   name: Route 1 – Ziel
   description: Haltestelle, zu der du fährst (ID oder Name).
+- keyname: route_1_walking_time
+  field_type: number
+  placeholder: '5'
+  name: Route 1 – Fussweg
+  description: Minuten Fussweg bis zur Abfahrtshaltestelle dieser Route (z.B. 5).
+  help_text: Wird für die Spalte „Los um“ von der Abfahrtszeit abgezogen.
+  optional: true
 - keyname: route_2_from
   field_type: string
   name: Route 2 – Abfahrt
@@ -40,6 +47,13 @@ custom_fields:
   field_type: string
   name: Route 2 – Ziel
   description: Haltestelle, zu der du fährst (ID oder Name).
+  optional: true
+- keyname: route_2_walking_time
+  field_type: number
+  placeholder: '5'
+  name: Route 2 – Fussweg
+  description: Minuten Fussweg bis zur Abfahrtshaltestelle dieser Route (z.B. 5).
+  help_text: Wird für die Spalte „Los um“ von der Abfahrtszeit abgezogen.
   optional: true
 - keyname: route_3_from
   field_type: string
@@ -51,6 +65,13 @@ custom_fields:
   name: Route 3 – Ziel
   description: Haltestelle, zu der du fährst (ID oder Name).
   optional: true
+- keyname: route_3_walking_time
+  field_type: number
+  placeholder: '5'
+  name: Route 3 – Fussweg
+  description: Minuten Fussweg bis zur Abfahrtshaltestelle dieser Route (z.B. 5).
+  help_text: Wird für die Spalte „Los um“ von der Abfahrtszeit abgezogen.
+  optional: true
 - keyname: direct
   field_type: select
   options:
@@ -60,12 +81,6 @@ custom_fields:
   name: Nur direkte Verbindungen
   description: "(ohne Umsteigen)"
   help_text: Wähle „Ja“, um nur Verbindungen ohne Umsteigen anzuzeigen.
-- keyname: walking_time
-  field_type: number
-  placeholder: '5'
-  name: Fussweg zur Haltestelle
-  description: "(z.B. gib für 5 Minuten Fussweg bis zur Haltestelle die Zahl 5 ein)"
-  help_text: Gib die Anzahl Minuten für deinen Fussweg zur Haltestelle ein.
 - keyname: target_hidewords
   field_type: text
   placeholder: Zürich, Bern

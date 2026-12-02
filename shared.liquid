@@ -15,16 +15,15 @@
 
   /* -------- Configuration (from plugin settings) -------- */
   const CONFIG = {
-    walkingTime: {{ cfv.walking_time | default: 0 | json }},
     minDepartureOffset: {{ cfv.minDepartureOffset | default: 0 | json }},
     hidewords: {{ cfv.target_hidewords | default: "" | json }},
     abbreviations: {{ cfv.target_abbreviations | default: "" | json }},
     cablewayIcon: {{ cfv.cableway_icon | default: "Gondel" | json }},
     color: {{ color_enabled | json }} === 'true',
     routes: [
-      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }} },
-      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }} },
-      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }} }
+      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }}, walkingTime: {{ cfv.route_1_walking_time | default: 0 | json }} },
+      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }}, walkingTime: {{ cfv.route_2_walking_time | default: 0 | json }} },
+      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }}, walkingTime: {{ cfv.route_3_walking_time | default: 0 | json }} }
     ]
   };
 
@@ -173,7 +172,8 @@
           line: formatLineNumber(journey.category, journey.number),
           fromName: c?.from?.station?.name || route.from,
           toName: c?.to?.station?.name || route.to,
-          transfers: toInt(c?.transfers, 0)
+          transfers: toInt(c?.transfers, 0),
+          walkingTime: toInt(route.walkingTime, 0)
         };
         const key = [scheduled.getTime(), item.line, item.fromName, item.toName].join('|');
         if (seen.has(key)) continue;
@@ -195,7 +195,6 @@
       return;
     }
 
-    const walkingTime = toInt(CONFIG.walkingTime, 0);
     const minOffset = toInt(CONFIG.minDepartureOffset, 0);
     const hidewords = parseCsv(CONFIG.hidewords);
     const abbrList = parseAbbrPairs(CONFIG.abbreviations);
@@ -228,7 +227,7 @@
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${sign}${delayMinutes} min</span>`;
       }
 
-      const losUm = new Date(c.actual.getTime() - walkingTime * 60000);
+      const losUm = new Date(c.actual.getTime() - c.walkingTime * 60000);
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;

@@ -25,7 +25,7 @@ This is a **TRMNL plugin** that displays the next live Swiss public transport co
 **shared.liquid** - Common code shared across all layouts
 - Liquid: reads all custom fields; assigns `sbb_logo_src` and `board_title` for the layouts
 - `CONFIG` object (settings, via Liquid `json` filter) and `ROUTE_RESPONSES` (`IDX_0`..`IDX_2`)
-- JavaScript helper functions (isBlank, getData, parseCsv, esc, etc.)
+- JavaScript helper functions (isBlank, parseCsv, esc, toInt, parseDate)
 - Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
 - Text processing utilities (cleanTarget, formatLineNumber)
 - collectConnections() - merges, de-duplicates and sorts connections from all routes
@@ -44,7 +44,7 @@ Each layout file contains:
 
 1. **HTML structure**
    - Flexbox layout with table for connections
-   - Transport type icon column, line number, destination ("Ziel"), departure time, delay, "leave by" time
+   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time, delay, "leave by" time
    - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
@@ -79,7 +79,7 @@ Each layout file contains:
 - Color mode: red SBB logo, blue transport icons
 
 **Time Handling**
-- Walking time offset: "leave by" time = expected departure (with delay) minus walking time
+- Walking time per route: "leave by" time = expected departure (with delay) minus that route's walking time
 - Minimum departure offset: hide connections whose expected departure is less than N minutes away
 - Delay display: shows +/- minutes from scheduled time
 - Swiss timezone (Europe/Zurich) for all time rendering
@@ -106,9 +106,9 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 ### Custom Fields
 
 - `board_title` - title bar text (default "Verbindungen")
-- `route_1_from`, `route_1_to`, `route_2_*`, `route_3_*` - routes
+- `route_N_from`, `route_N_to`, `route_N_walking_time` (N = 1..3) - routes and the walking time to each route's origin
 - `direct` (select, `'0'` / `'1'`) - direct connections only
-- `walking_time`, `minDepartureOffset` - minutes
+- `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
 - `cableway_icon` (select, `Gondel` / `Zahnradbahn`)

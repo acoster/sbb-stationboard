@@ -62,9 +62,9 @@ Station names also work, but they are matched loosely and are passed into the UR
 |-------|-------------|---------|
 | **Title** | Text shown in the title bar | `Arbeitsweg` |
 | **Route 1 – Abfahrt / Ziel** | Origin and destination of the first route (required) | `8503000` → `8506000` |
+| **Route N – Fussweg** | Minutes to walk to that route's departure stop | `5` |
 | **Route 2, Route 3** | Optional additional routes | |
 | **Direct Only** | Only show connections without changes | `Ja` or `Nein` |
-| **Walking Time** | Minutes to reach the departure stop | `5` |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
@@ -74,8 +74,8 @@ Station names also work, but they are matched loosely and are passed into the UR
 ### What a Row Shows
 
 - Transport icon and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`)
-- Your destination; prefixed with the origin when routes start at different stations, and with the number of changes if any
-- Scheduled departure, delay, and the time you need to leave ("Los um" = expected departure minus walking time)
+- The route ("Route" column): your destination, prefixed with the origin when routes start at different stations, and with the number of changes if any
+- Scheduled departure, delay, and the time you need to leave ("Los um" = expected departure minus that route's walking time)
 
 **Abbreviate station names:**
 ```
