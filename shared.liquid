@@ -16,6 +16,7 @@
   /* -------- Configuration (from plugin settings) -------- */
   const CONFIG = {
     minDepartureOffset: {{ cfv.minDepartureOffset | default: 0 | json }},
+    directOnly: ['1', 'ja', 'true'].includes(String({{ cfv.direct | default: "0" | json }}).trim().toLowerCase()),
     hidewords: {{ cfv.target_hidewords | default: "" | json }},
     abbreviations: {{ cfv.target_abbreviations | default: "" | json }},
     cablewayIcon: {{ cfv.cableway_icon | default: "Gondel" | json }},
@@ -164,7 +165,8 @@
         if (!scheduled) continue;
         const prognosis = parseDate(c?.from?.prognosis?.departure);
         const sections = Array.isArray(c?.sections) ? c.sections : [];
-        const journey = (sections.find(s => s && s.journey) || {}).journey || {};
+        const journeys = sections.filter(s => s && s.journey).map(s => s.journey);
+        const journey = journeys[0] || {};
         const item = {
           scheduled,
           actual: prognosis || scheduled,
@@ -172,9 +174,12 @@
           line: formatLineNumber(journey.category, journey.number),
           fromName: c?.from?.station?.name || route.from,
           toName: c?.to?.station?.name || route.to,
-          transfers: toInt(c?.transfers, 0),
+          // Prefer the API's transfer count; fall back to counting vehicle legs
+          transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1)),
           walkingTime: toInt(route.walkingTime, 0)
         };
+        // The connections endpoint has no direct-only parameter, so filter here
+        if (CONFIG.directOnly && item.transfers > 0) continue;
         const key = [scheduled.getTime(), item.line, item.fromName, item.toName].join('|');
         if (seen.has(key)) continue;
         seen.add(key);

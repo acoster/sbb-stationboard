@@ -69,7 +69,7 @@ Each layout file contains:
 **Routes**
 - Up to three routes (from → to); route 1 required, 2 and 3 optional
 - Unconfigured routes are ignored even though their URL is still polled
-- Optional direct-only mode (`direct=1` on the API)
+- Optional direct-only mode, filtered on the device (`transfers > 0` is dropped); the connections endpoint has no direct parameter
 - When routes start at different stations, the origin is shown before the destination
 
 **Display Customization**
@@ -107,7 +107,7 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 
 - `board_title` - title bar text (default "Verbindungen")
 - `route_N_from`, `route_N_to`, `route_N_walking_time` (N = 1..3) - routes and the walking time to each route's origin
-- `direct` (select, `'0'` / `'1'`) - direct connections only
+- `direct` (select, `'0'` / `'1'`; `Ja`/`true` also accepted) - direct connections only, applied in `collectConnections()`
 - `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
@@ -182,7 +182,7 @@ Text sizes controlled by class:
 
 **Swiss OpenData Transport API**
 - Base URL: `https://transport.opendata.ch/v1/`
-- Endpoint: `connections?from={station}&to={station}&direct={0|1}&limit={count}` plus `fields[]` filters
+- Endpoint: `connections?from={station}&to={station}&limit={count}` plus `fields[]` filters
 - Response structure (fields used by the plugin):
   ```
   {

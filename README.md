@@ -64,7 +64,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 | **Route 1 – Abfahrt / Ziel** | Origin and destination of the first route (required) | `8503000` → `8506000` |
 | **Route N – Fussweg** | Minutes to walk to that route's departure stop | `5` |
 | **Route 2, Route 3** | Optional additional routes | |
-| **Direct Only** | Only show connections without changes | `Ja` or `Nein` |
+| **Direct Only** | Only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | `Ja` or `Nein` |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
