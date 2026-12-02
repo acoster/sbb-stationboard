@@ -25,7 +25,7 @@ This is a **TRMNL plugin** that displays the next live Swiss public transport co
 **shared.liquid** - Common code shared across all layouts
 - Liquid: reads all custom fields; assigns `sbb_logo_src` and `board_title` for the layouts
 - `CONFIG` object (settings, via Liquid `json` filter) and `ROUTE_RESPONSES` (`IDX_0`..`IDX_2`)
-- JavaScript helper functions (isBlank, getData, parseCsv, esc, etc.)
+- JavaScript helper functions (isBlank, parseCsv, esc, toInt, parseDate)
 - Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
 - Text processing utilities (cleanTarget, formatLineNumber)
 - collectConnections() - merges, de-duplicates and sorts connections from all routes
@@ -44,7 +44,7 @@ Each layout file contains:
 
 1. **HTML structure**
    - Flexbox layout with table for connections
-   - Transport type icon column, line number, destination ("Ziel"), departure time, delay, "leave by" time
+   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast), "Leave at" time
    - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
@@ -69,7 +69,7 @@ Each layout file contains:
 **Routes**
 - Up to three routes (from → to); route 1 required, 2 and 3 optional
 - Unconfigured routes are ignored even though their URL is still polled
-- Optional direct-only mode (`direct=1` on the API)
+- Optional direct-only mode, filtered on the device (`transfers > 0` is dropped); the connections endpoint has no direct parameter
 - When routes start at different stations, the origin is shown before the destination
 
 **Display Customization**
@@ -79,7 +79,7 @@ Each layout file contains:
 - Color mode: red SBB logo, blue transport icons
 
 **Time Handling**
-- Walking time offset: "leave by" time = expected departure (with delay) minus walking time
+- Walking time per route: "leave by" time = expected departure (with delay) minus that route's walking time
 - Minimum departure offset: hide connections whose expected departure is less than N minutes away
 - Delay display: shows +/- minutes from scheduled time
 - Swiss timezone (Europe/Zurich) for all time rendering
@@ -105,13 +105,13 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 
 ### Custom Fields
 
-- `board_title` - title bar text (default "Verbindungen")
-- `route_1_from`, `route_1_to`, `route_2_*`, `route_3_*` - routes
-- `direct` (select, `'0'` / `'1'`) - direct connections only
-- `walking_time`, `minDepartureOffset` - minutes
+- `board_title` - title bar text (default "Connections")
+- `route_N_from`, `route_N_to`, `route_N_walking_time` (N = 1..3) - routes and the walking time to each route's origin
+- `direct` (select, `'0'` / `'1'`; `yes`/`true`/`ja` also accepted) - direct connections only, applied in `collectConnections()`
+- `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
-- `cableway_icon` (select, `Gondel` / `Zahnradbahn`)
+- `cableway_icon` (select, `Gondola` / `Funicular`; the older `Zahnradbahn` value is still recognised)
 - `color` (select, `'true'` / `'false'`) - red SBB logo (`sbb_logo_src`) and blue icons (`ICON_COLOR`, icons8 URL color segment)
 
 ## Development Workflow
@@ -143,8 +143,8 @@ When modifying the JavaScript:
 ### Layout Adjustments
 
 Column widths are defined in CSS variables:
-- Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 20%`
-- Quadrant: `col-linie: 25%`, `col-abfahrt: 15%`, `col-delay: 20%`
+- Full screen: `col-linie: 31%`, `col-abfahrt: 12%`, `col-delay: 14%`, `col-arrival: 14%`, `col-losum: 14%`
+- Quadrant: `col-linie: 20%`, `col-abfahrt: 13%`, `col-delay: 15%`, `col-arrival: 13%`, `col-losum: 10%`
 
 Text sizes controlled by class:
 - Full: `label--big`, `title--big`
@@ -170,7 +170,7 @@ Text sizes controlled by class:
 
 **Adjust column spacing:**
 - Edit the specific layout file:
-  - Modify `--gap-45` CSS variable (controls space between Abfahrt and Delay columns)
+  - Modify `--gap-45` CSS variable (controls space between Departs and Delay columns)
   - Different layouts can have different spacing
 
 **Add new helper function:**
@@ -182,7 +182,7 @@ Text sizes controlled by class:
 
 **Swiss OpenData Transport API**
 - Base URL: `https://transport.opendata.ch/v1/`
-- Endpoint: `connections?from={station}&to={station}&direct={0|1}&limit={count}` plus `fields[]` filters
+- Endpoint: `connections?from={station}&to={station}&limit={count}` plus `fields[]` filters
 - Response structure (fields used by the plugin):
   ```
   {
@@ -193,7 +193,11 @@ Text sizes controlled by class:
           prognosis: { departure: "2025-11-28T10:33:00+0100" },  // expected (may be null)
           station: { name: "Zürich HB" }
         },
-        to: { station: { name: "Winterthur" } },
+        to: {
+          arrival: "2025-11-28T10:52:00+0100",          // scheduled
+          prognosis: { arrival: null },                    // expected (may be null)
+          station: { name: "Winterthur" }
+        },
         transfers: 0,
         sections: [
           { journey: { category: "S", number: "12" } }, // null journey = walking section
@@ -210,7 +214,7 @@ Text sizes controlled by class:
 - All code runs in TRMNL's sandboxed environment
 - Liquid variables are server-side rendered, JavaScript is client-side
 - Image assets use base64 data URIs or external icons8.com URLs
-- All text is in German (Swiss German conventions)
+- All user-facing text is in English; station names stay as the API returns them
 
 ## Architecture Changes
 

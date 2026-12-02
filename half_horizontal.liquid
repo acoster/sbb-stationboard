@@ -4,23 +4,25 @@
       <table class="table table--condensed" style="width:100%;margin:0;table-layout:fixed;">
         <thead>
           <tr>
-            <!-- Spalte 1: Symbol (5% links) – Name nur im Code -->
-            <th class="col-sym"><span class="sr-only">Symbol</span></th>
-            <!-- Spalte 2: Liniennummer (10% links) – Name nur im Code -->
-            <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
-            <!-- Spalte 3: Ziel (40% links) – sichtbar -->
-            <th class="col-linie"><span class="title title--big">Ziel</span></th>
-            <!-- Spalte 4: Abfahrt (15% rechts) – sichtbar -->
-            <th class="col-abfahrt"><span class="title title--big">Abfahrt</span></th>
-            <!-- Spalte 5: Verspätung/Infos (15% rechts) – Name nur im Code -->
-            <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
-            <!-- Spalte 6: Los um (15% rechts) – sichtbar -->
-            <th class="col-losum"><span class="title title--big">Los um</span></th>
+            <!-- Column 1: Transport type – screen readers only -->
+            <th class="col-sym"><span class="sr-only">Transport type</span></th>
+            <!-- Column 2: Line – screen readers only -->
+            <th class="col-lineno"><span class="sr-only">Line</span></th>
+            <!-- Column 3: Route – visible -->
+            <th class="col-linie"><span class="title title--big">Route</span></th>
+            <!-- Column 4: Departs – visible -->
+            <th class="col-abfahrt"><span class="title title--big">Departs</span></th>
+            <!-- Column 5: Delay – screen readers only -->
+            <th class="col-delay"><span class="sr-only">Delay</span></th>
+            <!-- Column 6: Arrives – visible, right-aligned -->
+            <th class="col-arrival"><span class="title title--big">Arrives</span></th>
+            <!-- Column 7: Leave at – visible -->
+            <th class="col-losum"><span class="title title--big">Leave at</span></th>
           </tr>
         </thead>
         <tbody id="departures-body">
           <tr>
-            <td colspan="6"><span class="label label--big">Lade Daten…</span></td>
+            <td colspan="7"><span class="label label--big">Loading…</span></td>
           </tr>
         </tbody>
       </table>
@@ -40,15 +42,16 @@
 
 <!-- Layout-specific CSS -->
 <style>
-  :root { --gap-45: 25px; } /* Abstand zwischen Spalte 4 und 5 */
+  :root { --gap-45: 25px; } /* gap between columns 4 and 5 */
 
   /* Column widths for half horizontal layout */
   .col-sym    { width:5%;  text-align:left; }
   .col-lineno { width:10%; text-align:left; }
-  .col-linie  { width:40%; text-align:left; }
-  .col-abfahrt{ width:15%; text-align:right; padding-right:0 !important; white-space:nowrap; }
-  .col-delay  { width:15%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
-  .col-losum  { width:15%; text-align:right; padding-right:2px !important; white-space:nowrap; }
+  .col-linie  { width:32%; text-align:left; }
+  .col-abfahrt{ width:13%; text-align:right; padding-right:0 !important; white-space:nowrap; }
+  .col-delay  { width:12%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-arrival{ width:14%;  text-align:right; white-space:nowrap; }
+  .col-losum  { width:14%; text-align:right; padding-right:2px !important; white-space:nowrap; }
 </style>
 
 <script>

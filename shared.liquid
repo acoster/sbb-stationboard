@@ -6,25 +6,25 @@
   {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg==" %}
 {% endif %}
 {% assign cfv = trmnl.plugin_settings.custom_fields_values %}
-{% assign board_title = cfv.board_title | default: "Verbindungen" %}
+{% assign board_title = cfv.board_title | default: "Connections" %}
 
 <script>
   /* ================================================
-     SHARED CODE FOR SBB SWISS STATIONBOARD PLUGIN
+     SHARED CODE FOR SBB CONNECTIONS PLUGIN
      ================================================ */
 
   /* -------- Configuration (from plugin settings) -------- */
   const CONFIG = {
-    walkingTime: {{ cfv.walking_time | default: 0 | json }},
     minDepartureOffset: {{ cfv.minDepartureOffset | default: 0 | json }},
+    directOnly: ['1', 'yes', 'true', 'ja'].includes(String({{ cfv.direct | default: "0" | json }}).trim().toLowerCase()),
     hidewords: {{ cfv.target_hidewords | default: "" | json }},
     abbreviations: {{ cfv.target_abbreviations | default: "" | json }},
-    cablewayIcon: {{ cfv.cableway_icon | default: "Gondel" | json }},
+    cablewayIcon: {{ cfv.cableway_icon | default: "Gondola" | json }},
     color: {{ color_enabled | json }} === 'true',
     routes: [
-      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }} },
-      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }} },
-      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }} }
+      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }}, walkingTime: {{ cfv.route_1_walking_time | default: 0 | json }} },
+      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }}, walkingTime: {{ cfv.route_2_walking_time | default: 0 | json }} },
+      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }}, walkingTime: {{ cfv.route_3_walking_time | default: 0 | json }} }
     ]
   };
 
@@ -94,10 +94,11 @@
   }
 
   function getCablewayIconHtml() {
-    if (String(CONFIG.cablewayIcon).toLowerCase() === 'zahnradbahn') {
-      return iconImg('ios', 'funicular', 'funicular');
+    // 'Zahnradbahn' is the value stored by earlier versions of the plugin
+    if (['funicular', 'zahnradbahn'].includes(String(CONFIG.cablewayIcon).toLowerCase())) {
+      return iconImg('ios', 'funicular', 'Funicular');
     }
-    return iconImg('ios', 'cable-car', 'cable-car');
+    return iconImg('ios', 'cable-car', 'Gondola');
   }
 
   function getLineSymbol(category) {
@@ -164,17 +165,25 @@
         const scheduled = parseDate(c?.from?.departure);
         if (!scheduled) continue;
         const prognosis = parseDate(c?.from?.prognosis?.departure);
+        // Expected arrival when a forecast exists, otherwise the scheduled arrival
+        const arrival = parseDate(c?.to?.prognosis?.arrival) || parseDate(c?.to?.arrival);
         const sections = Array.isArray(c?.sections) ? c.sections : [];
-        const journey = (sections.find(s => s && s.journey) || {}).journey || {};
+        const journeys = sections.filter(s => s && s.journey).map(s => s.journey);
+        const journey = journeys[0] || {};
         const item = {
           scheduled,
           actual: prognosis || scheduled,
+          arrival,
           category: journey.category || '',
           line: formatLineNumber(journey.category, journey.number),
           fromName: c?.from?.station?.name || route.from,
           toName: c?.to?.station?.name || route.to,
-          transfers: toInt(c?.transfers, 0)
+          // Prefer the API's transfer count; fall back to counting vehicle legs
+          transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1)),
+          walkingTime: toInt(route.walkingTime, 0)
         };
+        // The connections endpoint has no direct-only parameter, so filter here
+        if (CONFIG.directOnly && item.transfers > 0) continue;
         const key = [scheduled.getTime(), item.line, item.fromName, item.toName].join('|');
         if (seen.has(key)) continue;
         seen.add(key);
@@ -188,21 +197,20 @@
   function renderDepartures(maxRows, labelSize) {
     const tbody = document.getElementById('departures-body');
     const message = text =>
-      `<tr><td colspan="6"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
+      `<tr><td colspan="7"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
-      tbody.innerHTML = message('Keine Route konfiguriert.');
+      tbody.innerHTML = message('No route configured.');
       return;
     }
 
-    const walkingTime = toInt(CONFIG.walkingTime, 0);
     const minOffset = toInt(CONFIG.minDepartureOffset, 0);
     const hidewords = parseCsv(CONFIG.hidewords);
     const abbrList = parseAbbrPairs(CONFIG.abbreviations);
 
     const connections = collectConnections();
     if (connections.length === 0) {
-      tbody.innerHTML = message('Keine Verbindungen gefunden');
+      tbody.innerHTML = message('No connections found');
       return;
     }
 
@@ -228,11 +236,11 @@
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${sign}${delayMinutes} min</span>`;
       }
 
-      const losUm = new Date(c.actual.getTime() - walkingTime * 60000);
+      const losUm = new Date(c.actual.getTime() - c.walkingTime * 60000);
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
-      if (c.transfers > 0) target += ` (${c.transfers}× umst.)`;
+      if (c.transfers > 0) target += ` (${c.transfers} ${c.transfers === 1 ? 'change' : 'changes'})`;
 
       rowsHtml += `
         <tr style="line-height:1.15;">
@@ -241,13 +249,14 @@
           <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(target)}</span></td>
           <td class="col-abfahrt"><span class="label label--${labelSize} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
+          <td class="col-arrival"><span class="label label--${labelSize} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
           <td class="col-losum"><span class="label label--${labelSize} time">${fmt(losUm)}</span></td>
         </tr>
       `;
       shown++;
     }
 
-    tbody.innerHTML = shown > 0 ? rowsHtml : message('Keine passenden Verbindungen gefunden');
+    tbody.innerHTML = shown > 0 ? rowsHtml : message('No matching connections found');
   }
 </script>
 
@@ -283,17 +292,20 @@
   .table td.col-linie,
   .table td.col-abfahrt,
   .table td.col-delay,
+  .table td.col-arrival,
   .table td.col-losum {
     vertical-align: middle;
   }
 
   /* Right-aligned header columns */
   .table th.col-abfahrt,
+  .table th.col-arrival,
   .table th.col-losum {
     text-align: right !important;
   }
 
   .table th.col-abfahrt .title,
+  .table th.col-arrival .title,
   .table th.col-losum .title {
     display: block;
     text-align: right !important;

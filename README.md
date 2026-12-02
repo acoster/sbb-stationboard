@@ -1,4 +1,4 @@
-# SBB Swiss Stationboard for TRMNL
+# SBB Connections for TRMNL
 
 A TRMNL e-ink display plugin showing the next live connections for up to three routes you care about on Swiss public transport (trains, trams, buses, ships, cable cars).
 
@@ -60,22 +60,22 @@ Station names also work, but they are matched loosely and are passed into the UR
 
 | Field | Description | Example |
 |-------|-------------|---------|
-| **Title** | Text shown in the title bar | `Arbeitsweg` |
-| **Route 1 – Abfahrt / Ziel** | Origin and destination of the first route (required) | `8503000` → `8506000` |
+| **Title** | Text shown in the title bar | `Commute` |
+| **Route 1 – From / To** | Origin and destination of the first route (required) | `8503000` → `8506000` |
+| **Route N – Walking time** | Minutes to walk to that route's departure stop | `5` |
 | **Route 2, Route 3** | Optional additional routes | |
-| **Direct Only** | Only show connections without changes | `Ja` or `Nein` |
-| **Walking Time** | Minutes to reach the departure stop | `5` |
+| **Direct Only** | Only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | `Yes` or `No` |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
-| **Cableway Icon** | Preferred icon for cable cars | `Gondel` or `Zahnradbahn` |
-| **Color** | Red SBB logo and blue transport icons (for color displays) | `Ja` or `Nein` |
+| **Cableway Icon** | Preferred icon for cable cars | `Gondola` or `Funicular` |
+| **Color** | Red SBB logo and blue transport icons (for color displays) | `Yes` or `No` |
 
 ### What a Row Shows
 
 - Transport icon and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`)
-- Your destination; prefixed with the origin when routes start at different stations, and with the number of changes if any
-- Scheduled departure, delay, and the time you need to leave ("Los um" = expected departure minus walking time)
+- The route ("Route" column): your destination, prefixed with the origin when routes start at different stations, and with the number of changes if any
+- Scheduled departure, delay, arrival at your destination (the forecast arrival when the API has one), and the time you need to leave ("Leave at" = expected departure minus that route's walking time)
 
 **Abbreviate station names:**
 ```

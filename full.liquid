@@ -4,17 +4,18 @@
       <table class="table table--condensed" style="width:100%;margin:0;table-layout:fixed;">
         <thead>
           <tr>
-            <th class="col-sym"><span class="sr-only">Symbol</span></th>
-            <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
-            <th class="col-linie"><span class="title title--big">Ziel</span></th>
-            <th class="col-abfahrt"><span class="title title--big">Abfahrt</span></th>
-            <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
-            <th class="col-losum"><span class="title title--big">Los um</span></th>
+            <th class="col-sym"><span class="sr-only">Transport type</span></th>
+            <th class="col-lineno"><span class="sr-only">Line</span></th>
+            <th class="col-linie"><span class="title title--big">Route</span></th>
+            <th class="col-abfahrt"><span class="title title--big">Departs</span></th>
+            <th class="col-delay"><span class="sr-only">Delay</span></th>
+            <th class="col-arrival"><span class="title title--big">Arrives</span></th>
+            <th class="col-losum"><span class="title title--big">Leave at</span></th>
           </tr>
         </thead>
         <tbody id="departures-body">
           <tr>
-            <td colspan="6"><span class="label label--big">Lade Daten…</span></td>
+            <td colspan="7"><span class="label label--big">Loading…</span></td>
           </tr>
         </tbody>
       </table>
@@ -51,26 +52,32 @@
   }
 
   .col-linie {
-    width: 39%;
+    width: 31%;
     text-align: left;
   }
 
   .col-abfahrt {
-    width: 15%;
+    width: 12%;
     text-align: right;
     padding-right: 0 !important;
     white-space: nowrap;
   }
 
   .col-delay {
-    width: 20%;
+    width: 14%;
     text-align: right;
     white-space: nowrap;
     padding-left: var(--gap-45);
   }
 
+  .col-arrival {
+    width: 14%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
   .col-losum {
-    width: 11%;
+    width: 14%;
     text-align: right;
     padding-right: 2px !important;
     white-space: nowrap;
