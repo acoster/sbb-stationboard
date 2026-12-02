@@ -5,11 +5,31 @@
 {% else %}
   {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg==" %}
 {% endif %}
+{% assign cfv = trmnl.plugin_settings.custom_fields_values %}
+{% assign board_title = cfv.board_title | default: "Verbindungen" %}
 
 <script>
   /* ================================================
      SHARED CODE FOR SBB SWISS STATIONBOARD PLUGIN
      ================================================ */
+
+  /* -------- Configuration (from plugin settings) -------- */
+  const CONFIG = {
+    walkingTime: {{ cfv.walking_time | default: 0 | json }},
+    minDepartureOffset: {{ cfv.minDepartureOffset | default: 0 | json }},
+    hidewords: {{ cfv.target_hidewords | default: "" | json }},
+    abbreviations: {{ cfv.target_abbreviations | default: "" | json }},
+    cablewayIcon: {{ cfv.cableway_icon | default: "Gondel" | json }},
+    color: {{ color_enabled | json }} === 'true',
+    routes: [
+      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }} },
+      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }} },
+      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }} }
+    ]
+  };
+
+  /* One polling response per route (polling_url lists one URL per route) */
+  const ROUTE_RESPONSES = [{{ IDX_0 | json }}, {{ IDX_1 | json }}, {{ IDX_2 | json }}];
 
   /* -------- Helper Functions -------- */
   function isBlank(v) {
@@ -18,35 +38,19 @@
     return s === '' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined';
   }
 
-  function getData(attr, fb = '') {
-    const v = document.body.getAttribute(attr);
-    if (isBlank(v) || String(v).trim() === '0') return fb;
-    return String(v).trim();
-  }
-
   function toInt(v, fb = 0) {
-    if (isBlank(v) || String(v).trim() === '0') return 0;
+    if (isBlank(v)) return fb;
     const n = parseInt(String(v).trim(), 10);
     return Number.isFinite(n) ? n : fb;
   }
 
-  function getDataFromAny(v) {
-    if (v == null) return '';
-    const s = String(v).trim();
-    if (s === '' || s === '0' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined') return '';
-    return s;
-  }
-
   function parseCsv(v) {
-    const s = getDataFromAny(v);
-    if (!s) return [];
-    return s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+    if (isBlank(v)) return [];
+    return String(v).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
   }
 
   function parseAbbrPairs(v) {
-    const raw = getDataFromAny(v);
-    if (!raw) return [];
-    return raw.split(/[,\n]/).map(x => x.trim()).filter(Boolean).map(t => {
+    return parseCsv(v).map(t => {
       const i = t.indexOf('=');
       if (i === -1) return null;
       const full = t.slice(0, i).trim(), abbr = t.slice(i + 1).trim();
@@ -63,13 +67,15 @@
       .replace(/'/g, '&#39;');
   }
 
-  function parseHiddenGroups(v) {
-    return parseCsv(v).map(s => s.toLowerCase());
+  function parseDate(v) {
+    if (isBlank(v)) return null;
+    const d = new Date(v);
+    return isNaN(d) ? null : d;
   }
 
   /* -------- Icons & Category Mapping -------- */
   // Transport icon color (hex, no #) when the "color" setting is enabled; empty keeps icons8's default black
-  const ICON_COLOR = '{{ color_enabled }}' === 'true' ? '2D327D' : '';
+  const ICON_COLOR = CONFIG.color ? '2D327D' : '';
 
   function iconImg(style, name, alt) {
     const color = ICON_COLOR ? ICON_COLOR + '/' : '';
@@ -88,26 +94,18 @@
   }
 
   function getCablewayIconHtml() {
-    const pref = String(getData('data-cablewayicon', 'Gondel')).toLowerCase();
-    if (pref === 'zahnradbahn') {
+    if (String(CONFIG.cablewayIcon).toLowerCase() === 'zahnradbahn') {
       return iconImg('ios', 'funicular', 'funicular');
     }
     return iconImg('ios', 'cable-car', 'cable-car');
   }
 
   function getLineSymbol(category) {
-    const c = String(category || '').toUpperCase();
-    if (c === "T" || c === "TRAM")
-      return iconImg('ios', 'tram');
-    if (["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE"].includes(c))
-      return iconImg('ios-filled', 'train');
-    if (["BUS", "NFB", "SN", "B"].includes(c))
-      return iconImg('ios-filled', 'bus');
-    const g = mapCategoryToGroup(c);
-    if (g === "ship")
-      return iconImg('ios', 'water-transportation');
-    if (g === "cableway")
-      return getCablewayIconHtml();
+    const g = mapCategoryToGroup(category);
+    if (g === "tram") return iconImg('ios', 'tram');
+    if (g === "train") return iconImg('ios-filled', 'train');
+    if (g === "ship") return iconImg('ios', 'water-transportation');
+    if (g === "cableway") return getCablewayIconHtml();
     return iconImg('ios-filled', 'bus');
   }
 
@@ -139,19 +137,12 @@
     return out;
   }
 
-  function getTargetPrefix(target) {
-    const t = String(target || '');
-    const parts = t.split(",");
-    const part = (parts.length > 1 ? parts[1] : parts[0] || '').trim();
-    return (part.substring(0, 3) || '').toLowerCase();
-  }
-
   const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "SN"]);
 
   function formatLineNumber(category, number) {
     const cat = String(category || "").toUpperCase().trim();
-    let num = String(number || "").trim();
-    if (!num) return "";
+    const num = String(number || "").trim();
+    if (!num) return cat;
     const compact = num.replace(/\s+/g, "");
     if (CATEGORY_PREFIX_SET.has(cat)) {
       if (compact.toUpperCase().startsWith(cat)) return compact;
@@ -160,96 +151,103 @@
     return compact;
   }
 
+  /* -------- Connections -------- */
+  // Flatten all route responses into one list of departures, oldest first, without duplicates.
+  function collectConnections() {
+    const seen = new Set();
+    const out = [];
+    ROUTE_RESPONSES.forEach((resp, routeIndex) => {
+      const route = CONFIG.routes[routeIndex];
+      if (!route || isBlank(route.from) || isBlank(route.to)) return;
+      const list = resp && Array.isArray(resp.connections) ? resp.connections : [];
+      for (const c of list) {
+        const scheduled = parseDate(c?.from?.departure);
+        if (!scheduled) continue;
+        const prognosis = parseDate(c?.from?.prognosis?.departure);
+        const sections = Array.isArray(c?.sections) ? c.sections : [];
+        const journey = (sections.find(s => s && s.journey) || {}).journey || {};
+        const item = {
+          scheduled,
+          actual: prognosis || scheduled,
+          category: journey.category || '',
+          line: formatLineNumber(journey.category, journey.number),
+          fromName: c?.from?.station?.name || route.from,
+          toName: c?.to?.station?.name || route.to,
+          transfers: toInt(c?.transfers, 0)
+        };
+        const key = [scheduled.getTime(), item.line, item.fromName, item.toName].join('|');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(item);
+      }
+    });
+    return out.sort((a, b) => a.scheduled - b.scheduled);
+  }
+
   /* -------- Main Rendering Function -------- */
   function renderDepartures(maxRows, labelSize) {
     const tbody = document.getElementById('departures-body');
+    const message = text =>
+      `<tr><td colspan="6"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
 
-    const station = getData('data-station', 'Zürich, Im Hagacker');
-    const station_id = getData('data-station_id', '8591209');
-    const walkingTime = toInt(getData('data-walkingtime'), 0);
-    const minOffset = toInt(getData('data-mindepartureoffset'), 0);
-
-    const abbrList = parseAbbrPairs(getData('data-abbrs'));
-    const hidewords = parseCsv(getData('data-hidewords'));
-    const filterList = parseCsv(getData('data-linetargetfilter')).map(s => s.toLowerCase());
-    const keepList = parseCsv(getData('data-linetargetkeep')).map(s => s.toLowerCase().replace(/\s+/g, ''));
-    const hidden = parseHiddenGroups(getData('data-hidegroups'));
-
-    if (isBlank(station) || isBlank(station_id)) {
-      tbody.innerHTML = `<tr><td colspan="6"><span class="label label--${labelSize}" style="color:#d10505;">Keine Station konfiguriert.</span></td></tr>`;
+    if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
+      tbody.innerHTML = message('Keine Route konfiguriert.');
       return;
     }
 
-    // Get stationboard data (injected by layout-specific file)
-    const data = window.stationboardData || {};
+    const walkingTime = toInt(CONFIG.walkingTime, 0);
+    const minOffset = toInt(CONFIG.minDepartureOffset, 0);
+    const hidewords = parseCsv(CONFIG.hidewords);
+    const abbrList = parseAbbrPairs(CONFIG.abbreviations);
 
-    let rowsHtml = '';
-
-    if (!data || !Array.isArray(data.stationboard) || data.stationboard.length === 0) {
-      rowsHtml = `<tr><td colspan="6"><span class="label label--${labelSize}">Keine Abfahrten gefunden</span></td></tr>`;
-      tbody.innerHTML = rowsHtml;
+    const connections = collectConnections();
+    if (connections.length === 0) {
+      tbody.innerHTML = message('Keine Verbindungen gefunden');
       return;
     }
+
+    // Show the origin only when routes start at different stations
+    const origins = new Set(connections.map(c => c.fromName));
+    const showOrigin = origins.size > 1;
 
     const timeOptions = { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Zurich' };
-    const now = new Date();
-    const minDeparture = new Date(now.getTime() + (minOffset || 0) * 60000);
+    const fmt = d => d.toLocaleTimeString('de-CH', timeOptions);
+    const minDeparture = new Date(Date.now() + minOffset * 60000);
 
+    let rowsHtml = '';
     let shown = 0;
 
-    for (const entry of data.stationboard) {
+    for (const c of connections) {
       if (shown >= maxRows) break;
+      if (c.actual < minDeparture) continue;
 
-      const category = entry?.category || "";
-      const group = mapCategoryToGroup(category);
-      if (hidden.includes(group)) continue;
-      if (hidden.includes(String(category).toLowerCase())) continue;
-
-      const depRaw = entry?.stop?.departure || '';
-      const departureTime = new Date(depRaw);
-      if (!(departureTime instanceof Date) || isNaN(departureTime)) continue;
-      if (departureTime < minDeparture) continue;
-
-      const lineNumber = formatLineNumber(category, entry?.number || "");
-      const target = entry?.to || "";
-      const filterCode = (lineNumber + getTargetPrefix(target)).toLowerCase();
-      if (filterList.includes(filterCode)) continue;
-      if (keepList.length > 0 && !keepList.includes(filterCode) && !keepList.includes(lineNumber.toLowerCase())) continue;
-
-      const displayTarget = cleanTarget(target, hidewords, abbrList);
-
-      let delayMinutes = 0, delayHtml = '';
-      const progRaw = entry?.stop?.prognosis?.departure || '';
-      if (!isBlank(progRaw)) {
-        const prog = new Date(progRaw);
-        if (prog instanceof Date && !isNaN(prog)) delayMinutes = Math.round((prog - departureTime) / 60000);
-      }
-      if (delayMinutes > 0) {
-        delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">+${delayMinutes} min</span>`;
-      } else if (delayMinutes < 0) {
-        delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${delayMinutes} min</span>`;
+      const delayMinutes = Math.round((c.actual - c.scheduled) / 60000);
+      let delayHtml = '';
+      if (delayMinutes !== 0) {
+        const sign = delayMinutes > 0 ? '+' : '';
+        delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${sign}${delayMinutes} min</span>`;
       }
 
-      const startOffset = Math.max(0, (walkingTime || 0) - delayMinutes);
-      const losUm = new Date(departureTime.getTime() - startOffset * 60000);
+      const losUm = new Date(c.actual.getTime() - walkingTime * 60000);
+
+      let target = cleanTarget(c.toName, hidewords, abbrList);
+      if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
+      if (c.transfers > 0) target += ` (${c.transfers}× umst.)`;
 
       rowsHtml += `
         <tr style="line-height:1.15;">
-          <td class="col-sym">${getLineSymbol(category)}</td>
-          <td class="col-lineno"><span class="label label--${labelSize}">${esc(lineNumber)}</span></td>
-          <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(displayTarget)}</span></td>
-          <td class="col-abfahrt"><span class="label label--${labelSize} time">${departureTime.toLocaleTimeString('de-CH', timeOptions)}</span></td>
+          <td class="col-sym">${getLineSymbol(c.category)}</td>
+          <td class="col-lineno"><span class="label label--${labelSize}">${esc(c.line)}</span></td>
+          <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(target)}</span></td>
+          <td class="col-abfahrt"><span class="label label--${labelSize} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
-          <td class="col-losum"><span class="label label--${labelSize} time">${losUm.toLocaleTimeString('de-CH', timeOptions)}</span></td>
+          <td class="col-losum"><span class="label label--${labelSize} time">${fmt(losUm)}</span></td>
         </tr>
       `;
       shown++;
     }
 
-    if (shown === 0) {
-      rowsHtml = `<tr><td colspan="6"><span class="label label--${labelSize}">Keine passenden Abfahrten gefunden</span></td></tr>`;
-    }
-    tbody.innerHTML = rowsHtml;
+    tbody.innerHTML = shown > 0 ? rowsHtml : message('Keine passenden Verbindungen gefunden');
   }
 </script>
 

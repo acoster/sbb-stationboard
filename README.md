@@ -1,15 +1,15 @@
 # SBB Swiss Stationboard for TRMNL
 
-A TRMNL e-ink display plugin showing live departure information for Swiss public transport stations (trains, trams, buses, ships, cable cars).
+A TRMNL e-ink display plugin showing the next live connections for up to three routes you care about on Swiss public transport (trains, trams, buses, ships, cable cars).
 
 ## Features
 
-- **Live departure information** from any Swiss public transport station
+- **Route-based** - configure up to three routes (from → to) and see only the connections that serve them
 - **Multiple layout variants** - optimized for full screen, half screen (horizontal/vertical), and quadrant displays
-- **Smart filtering** - hide specific transport types, lines, or destinations
+- **One merged list** - connections from all routes are combined and sorted by departure time
 - **Walking time calculation** - shows when you need to leave to catch your connection
 - **Delay tracking** - displays real-time delay information
-- **Customizable display** - abbreviate destination names, hide words, filter by transport type
+- **Customizable display** - abbreviate station names, hide words, optional color mode
 - **Icon-based transport types** - visual indicators for trains, trams, buses, ships, and cable cars
 
 ## Installation
@@ -39,9 +39,9 @@ If you prefer to set it up manually:
 
 ## Configuration
 
-### Find Your Station
+### Find Your Station IDs
 
-Station IDs must be looked up via the Swiss OpenData Transport API:
+Routes work best with station IDs, which can be looked up via the Swiss OpenData Transport API:
 
 ```
 https://transport.opendata.ch/v1/locations?query=Basel
@@ -54,64 +54,49 @@ https://transport.opendata.ch/v1/locations?query=Basel
 - Genève: `8501008`
 - Lausanne: `8501120`
 
+Station names also work, but they are matched loosely and are passed into the URL unencoded, so names with spaces or special characters may fail.
+
 ### Configuration Options
 
 | Field | Description | Example |
 |-------|-------------|---------|
-| **Station Name** | Display name for your station | `Zürich HB` |
-| **Station ID** | OpenData Transport station ID | `8503000` |
-| **Walking Time** | Minutes to reach the station | `5` |
+| **Title** | Text shown in the title bar | `Arbeitsweg` |
+| **Route 1 – Abfahrt / Ziel** | Origin and destination of the first route (required) | `8503000` → `8506000` |
+| **Route 2, Route 3** | Optional additional routes | |
+| **Direct Only** | Only show connections without changes | `Ja` or `Nein` |
+| **Walking Time** | Minutes to reach the departure stop | `5` |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
-| **Hide Transport Types** | Filter by category or type | `bus, tram, IC` |
-| **Filter Lines** | Hide specific line+destination combos | `11Auz, 14Tri` |
-| **Keep Lines** | Show only these lines or line+destination combos | `11, 14Tri, S12` |
-| **Hide Words** | Remove words from destination names | `Zürich, Bahnhof` |
-| **Abbreviations** | Shorten destination names | `Bahnhof=Bhf.` |
+| **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
+| **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
 | **Cableway Icon** | Preferred icon for cable cars | `Gondel` or `Zahnradbahn` |
 | **Color** | Red SBB logo and blue transport icons (for color displays) | `Ja` or `Nein` |
 
-### Filter Examples
+### What a Row Shows
 
-**Hide all buses and trams:**
-```
-bus, tram
-```
+- Transport icon and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`)
+- Your destination; prefixed with the origin when routes start at different stations, and with the number of changes if any
+- Scheduled departure, delay, and the time you need to leave ("Los um" = expected departure minus walking time)
 
-**Hide specific lines:**
-- `11Auz` - Line 11 to Auzelg
-- `14Tri` - Line 14 to Triemli
-- Format: `{lineNumber}{first3CharsOfDestination}`
-
-**Show only specific lines:**
-- `11` - Line 11, all destinations
-- `14Tri` - Line 14 to Triemli only
-- `S12` - S12, all destinations
-- Leave empty to show all lines. Hidden lines and hidden transport types still apply.
-
-**Abbreviate destinations:**
+**Abbreviate station names:**
 ```
 Bahnhof=Bhf., Zürich=ZH, Hauptbahnhof=HB
 ```
 
 ## Data Source
 
-This plugin uses the [Swiss OpenData Transport API](https://transport.opendata.ch):
-- Real-time departure data
-- Delay information
+This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API](https://transport.opendata.ch):
+- Real-time departure and delay data
 - Free, public API
 - No authentication required
 
-**API Optimization Tip:** To reduce payload size, add field filters to the polling URL in `settings.yml`:
-
-```yaml
-polling_url: https://transport.opendata.ch/v1/stationboard?id={{station_id}}&limit=10&fields[]=stationboard/category&fields[]=stationboard/number&fields[]=stationboard/to&fields[]=stationboard/stop/departure&fields[]=stationboard/stop/prognosis/departure
-```
+`settings.yml` lists one polling URL per route. TRMNL fetches each one and exposes the responses as `IDX_0`, `IDX_1`, `IDX_2`. The URLs use `fields[]` filters to keep the payload small.
 
 ## Architecture
 
 ### Files
 
 - **`shared.liquid`** - Common code automatically prepended by TRMNL
+  - Reads all plugin settings and polling responses into `CONFIG` and `ROUTE_RESPONSES`
   - Helper functions (data parsing, validation)
   - Icon and category mapping
   - Text processing utilities
@@ -119,10 +104,10 @@ polling_url: https://transport.opendata.ch/v1/stationboard?id={{station_id}}&lim
   - Common CSS utilities
 
 - **Layout files** - Screen size specific templates
-  - `full.liquid` - Full screen (12 departures, big labels)
-  - `half_horizontal.liquid` - Half screen horizontal (5 departures)
-  - `half_vertical.liquid` - Half screen vertical (12 departures)
-  - `quadrant.liquid` - Quarter screen (5 departures)
+  - `full.liquid` - Full screen (12 connections, big labels)
+  - `half_horizontal.liquid` - Half screen horizontal (5 connections)
+  - `half_vertical.liquid` - Half screen vertical (12 connections)
+  - `quadrant.liquid` - Quarter screen (5 connections)
 
 - **`settings.yml`** - Plugin configuration and custom fields
 
@@ -156,8 +141,8 @@ polling_url: https://transport.opendata.ch/v1/stationboard?id={{station_id}}&lim
 ### Testing
 
 Deploy to TRMNL and test with different:
-- Station types (urban vs. long-distance)
-- Filter combinations
+- One, two and three routes, including routes from different origins
+- Direct-only on and off
 - Screen layouts
 - Transport type mixes
 

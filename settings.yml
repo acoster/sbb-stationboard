@@ -4,7 +4,10 @@ no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: get
-polling_url: https://transport.opendata.ch/v1/stationboard?id={{station_id}}&limit=30&fields[]=stationboard/category&fields[]=stationboard/number&fields[]=stationboard/to&fields[]=stationboard/stop/departure&fields[]=stationboard/stop/prognosis/departure
+polling_url: |-
+  https://transport.opendata.ch/v1/connections?from={{route_1_from}}&to={{route_1_to}}&direct={{direct}}&limit=12&fields[]=connections/from/departure&fields[]=connections/from/prognosis/departure&fields[]=connections/from/station/name&fields[]=connections/to/station/name&fields[]=connections/transfers&fields[]=connections/sections/journey/category&fields[]=connections/sections/journey/number
+  https://transport.opendata.ch/v1/connections?from={{route_2_from}}&to={{route_2_to}}&direct={{direct}}&limit=12&fields[]=connections/from/departure&fields[]=connections/from/prognosis/departure&fields[]=connections/from/station/name&fields[]=connections/to/station/name&fields[]=connections/transfers&fields[]=connections/sections/journey/category&fields[]=connections/sections/journey/number
+  https://transport.opendata.ch/v1/connections?from={{route_3_from}}&to={{route_3_to}}&direct={{direct}}&limit=12&fields[]=connections/from/departure&fields[]=connections/from/prognosis/departure&fields[]=connections/from/station/name&fields[]=connections/to/station/name&fields[]=connections/transfers&fields[]=connections/sections/journey/category&fields[]=connections/sections/journey/number
 polling_headers: ''
 polling_body: ''
 id: 166116
@@ -14,43 +17,55 @@ custom_fields:
   field_type: author_bio
   description: SBB Swiss Stationboard Live was created by David M., a public transport enthusiast and updated by Jens-Christian Fischer to work with polling GET Urls (to make the Stationboard update)
   github_url: https://github.com/jcfischer/sbb-stationboard
-- keyname: station_name
+- keyname: board_title
   field_type: string
-  name: Name der Haltestelle
-  default: Zürich HB
-  description: Anzeigename der Haltestelle
-- keyname: station_id
+  name: Titel
+  default: Verbindungen
+  description: Anzeigename in der Titelleiste (z.B. Arbeitsweg)
+  optional: true
+- keyname: route_1_from
   field_type: string
-  name: Stop
-  default: 8503000
-  description: ID der Haltestelle. Diese muss leider manuell gesucht werden, z.B. via <a href="http://transport.opendata.ch/v1/locations?query=Basel">http://transport.opendata.ch/v1/locations?query=Basel</a> (siehe <a href="https://transport.opendata.ch/docs.html">https://transport.opendata.ch/docs.html</a>)
+  name: Route 1 – Abfahrt
+  description: Haltestelle, ab der du fährst. Am zuverlässigsten ist die ID der Haltestelle (z.B. 8503000 für Zürich HB), siehe <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+- keyname: route_1_to
+  field_type: string
+  name: Route 1 – Ziel
+  description: Haltestelle, zu der du fährst (ID oder Name).
+- keyname: route_2_from
+  field_type: string
+  name: Route 2 – Abfahrt
+  description: Haltestelle, ab der du fährst. Am zuverlässigsten ist die ID der Haltestelle (z.B. 8503000 für Zürich HB), siehe <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  optional: true
+- keyname: route_2_to
+  field_type: string
+  name: Route 2 – Ziel
+  description: Haltestelle, zu der du fährst (ID oder Name).
+  optional: true
+- keyname: route_3_from
+  field_type: string
+  name: Route 3 – Abfahrt
+  description: Haltestelle, ab der du fährst. Am zuverlässigsten ist die ID der Haltestelle (z.B. 8503000 für Zürich HB), siehe <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  optional: true
+- keyname: route_3_to
+  field_type: string
+  name: Route 3 – Ziel
+  description: Haltestelle, zu der du fährst (ID oder Name).
+  optional: true
+- keyname: direct
+  field_type: select
+  options:
+  - Nein: '0'
+  - Ja: '1'
+  default: '0'
+  name: Nur direkte Verbindungen
+  description: "(ohne Umsteigen)"
+  help_text: Wähle „Ja“, um nur Verbindungen ohne Umsteigen anzuzeigen.
 - keyname: walking_time
   field_type: number
   placeholder: '5'
   name: Fussweg zur Haltestelle
   description: "(z.B. gib für 5 Minuten Fussweg bis zur Haltestelle die Zahl 5 ein)"
   help_text: Gib die Anzahl Minuten für deinen Fussweg zur Haltestelle ein.
-- keyname: transport_hidegroups
-  field_type: text
-  placeholder: tram, EXT, NJ
-  name: Einzelne Verkehrsmittel im Fahrplan ausblenden
-  description: "(z.B. bus, tram, IR, ICE, S)"
-  help_text: Gib die Fahrzeug-Kategorien oder die Bezeichnungen aller Verkehrsmittel ein, die du ausblenden möchtest. (Mit Kommas getrennt) Unterstützte Formate sind die offiziellen Fahrzeug-Kategorien (train, tram, ship, bus, cableway) und die wichtigsten Bezeichnungen (IC, IR, S, RE, EC, EXT, R, RJ,  PE, ICE, TGV, D, RB, REX)
-  optional: true
-- keyname: linetarget_filter
-  field_type: text
-  placeholder: 11Auz, 14Tri
-  name: Ungewünschte Linien im Fahrplan filtern
-  description: "(z.B. 14Tri, 8Klu, 11Aes für die Linie 14 Richtung Zürich, Triemli und die Linie 8 Richtung Zürich, Klusplatz und die Linie 11 Richtung Aesch)"
-  help_text: Filtere ungewünschte Linien und Ziele aus der Anzeige heraus. (Mit Kommas getrennt)
-  optional: true
-- keyname: linetarget_keep
-  field_type: text
-  placeholder: 11, 14Tri, S12
-  name: Nur diese Linien im Fahrplan anzeigen
-  description: "(z.B. 11, 14Tri, S12 für alle Fahrten der Linie 11, die Linie 14 Richtung Zürich, Triemli und alle Fahrten der S12)"
-  help_text: Zeigt nur die angegebenen Linien an, entweder als Liniennummer (alle Ziele) oder als Liniennummer mit den ersten drei Buchstaben des Ziels. Leer lassen, um alle Linien anzuzeigen. (Mit Kommas getrennt)
-  optional: true
 - keyname: target_hidewords
   field_type: text
   placeholder: Zürich, Bern
