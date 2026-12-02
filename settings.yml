@@ -15,8 +15,8 @@ custom_fields:
 - keyname: doesnt_matter
   name: About This Plugin
   field_type: author_bio
-  description: SBB Swiss Stationboard Live was created by David M., a public transport enthusiast and updated by Jens-Christian Fischer to work with polling GET Urls (to make the Stationboard update)
-  github_url: https://github.com/jcfischer/sbb-stationboard
+  description: Shows the next live connections for up to three of your own routes on Swiss public transport (train, tram, bus, ship, cableway), merged into one list with delays, the number of changes and when to leave based on your walking time per route. Data from transport.opendata.ch. Originally created by David M., a public transport enthusiast, as a station departure board; updated by Jens-Christian Fischer to use polling, and reworked into a route-based board.
+  github_url: https://github.com/acoster/sbb-stationboard
 - keyname: board_title
   field_type: string
   name: Titel
