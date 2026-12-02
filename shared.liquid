@@ -1,3 +1,11 @@
+{% comment %} SBB logo: red when the "color" setting is enabled, black otherwise {% endcomment %}
+{% assign logo_color = trmnl.plugin_settings.custom_fields_values.color | default: "false" | downcase %}
+{% if logo_color == "true" %}
+  {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAIAAAD9b0jDAAAAlUlEQVR42u2VSw6AIAxE7eAN8P4XRC9AQnChouGjg8GVdMWnfUAzE8QM7QNDh/4XOmZXJ+/DeBaJpto5AcKUummESBMWpfyRc00uQh+JOxfIlmSg2jmGmCZE3BOqrb3vFM8VU27Ni9iOQUNiQH0mfrKD/PPFEGKq3QIjkfsOpuUgpVdlPPCS5o2HKquQVpb+8XVo21gBjORR3fjaeXYAAAAASUVORK5CYII=" %}
+{% else %}
+  {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg==" %}
+{% endif %}
+
 <script>
   /* ================================================
      SHARED CODE FOR SBB SWISS STATIONBOARD PLUGIN
@@ -155,6 +163,7 @@
     const abbrList = parseAbbrPairs(getData('data-abbrs'));
     const hidewords = parseCsv(getData('data-hidewords'));
     const filterList = parseCsv(getData('data-linetargetfilter')).map(s => s.toLowerCase());
+    const keepList = parseCsv(getData('data-linetargetkeep')).map(s => s.toLowerCase().replace(/\s+/g, ''));
     const hidden = parseHiddenGroups(getData('data-hidegroups'));
 
     if (isBlank(station) || isBlank(station_id)) {
@@ -196,6 +205,7 @@
       const target = entry?.to || "";
       const filterCode = (lineNumber + getTargetPrefix(target)).toLowerCase();
       if (filterList.includes(filterCode)) continue;
+      if (keepList.length > 0 && !keepList.includes(filterCode) && !keepList.includes(lineNumber.toLowerCase())) continue;
 
       const displayTarget = cleanTarget(target, hidewords, abbrList);
 

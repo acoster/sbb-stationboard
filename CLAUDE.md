@@ -113,6 +113,15 @@ Common station IDs:
 - Format: `{lineNumber}{first3CharsOfDestination}`
 - Example: `11Auz` filters line 11 to Auzelg, `14Tri` filters line 14 to Triemli
 
+**linetarget_keep** (comma-separated)
+- Whitelist: when set, only matching departures are shown
+- Each entry is either a line number (`11`, `S12`) matching all destinations, or `{lineNumber}{first3CharsOfDestination}` (`14Tri`)
+- Applied after `transport_hidegroups` and `linetarget_filter`
+
+**color** (select, `'true'` / `'false'`)
+- When `'true'`, the SBB logo in the title bar is rendered in red
+- Resolved in Liquid at the top of `shared.liquid` into `sbb_logo_src`, which each layout uses as the logo `src`
+
 **target_hidewords** (comma-separated)
 - Words to remove from destination names
 - Example: `Zürich, Bahnhof, City`

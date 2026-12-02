@@ -44,6 +44,13 @@ custom_fields:
   description: "(z.B. 14Tri, 8Klu, 11Aes für die Linie 14 Richtung Zürich, Triemli und die Linie 8 Richtung Zürich, Klusplatz und die Linie 11 Richtung Aesch)"
   help_text: Filtere ungewünschte Linien und Ziele aus der Anzeige heraus. (Mit Kommas getrennt)
   optional: true
+- keyname: linetarget_keep
+  field_type: text
+  placeholder: 11, 14Tri, S12
+  name: Nur diese Linien im Fahrplan anzeigen
+  description: "(z.B. 11, 14Tri, S12 für alle Fahrten der Linie 11, die Linie 14 Richtung Zürich, Triemli und alle Fahrten der S12)"
+  help_text: Zeigt nur die angegebenen Linien an, entweder als Liniennummer (alle Ziele) oder als Liniennummer mit den ersten drei Buchstaben des Ziels. Leer lassen, um alle Linien anzuzeigen. (Mit Kommas getrennt)
+  optional: true
 - keyname: target_hidewords
   field_type: text
   placeholder: Zürich, Bern
@@ -73,5 +80,14 @@ custom_fields:
   name: Bevorzugtes Seilbahn-Icon
   description: "(Zahnradbahn oder Gondel)"
   help_text: Wähle „Zahnradbahn“ oder „Gondel“ für dein favorisiertes Icon.
+- keyname: color
+  field_type: select
+  options:
+  - Nein: 'false'
+  - Ja: 'true'
+  default: 'false'
+  name: Farbiges SBB-Logo
+  description: "(für Farbdisplays)"
+  help_text: Wähle „Ja“, um das SBB-Logo in Rot darzustellen.
 name: SBB Swiss Stationboard
 refresh_interval: 15

@@ -64,9 +64,11 @@ https://transport.opendata.ch/v1/locations?query=Basel
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Transport Types** | Filter by category or type | `bus, tram, IC` |
 | **Filter Lines** | Hide specific line+destination combos | `11Auz, 14Tri` |
+| **Keep Lines** | Show only these lines or line+destination combos | `11, 14Tri, S12` |
 | **Hide Words** | Remove words from destination names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten destination names | `Bahnhof=Bhf.` |
 | **Cableway Icon** | Preferred icon for cable cars | `Gondel` or `Zahnradbahn` |
+| **Color** | Render the SBB logo in red (for color displays) | `Ja` or `Nein` |
 
 ### Filter Examples
 
@@ -79,6 +81,12 @@ bus, tram
 - `11Auz` - Line 11 to Auzelg
 - `14Tri` - Line 14 to Triemli
 - Format: `{lineNumber}{first3CharsOfDestination}`
+
+**Show only specific lines:**
+- `11` - Line 11, all destinations
+- `14Tri` - Line 14 to Triemli only
+- `S12` - S12, all destinations
+- Leave empty to show all lines. Hidden lines and hidden transport types still apply.
 
 **Abbreviate destinations:**
 ```
