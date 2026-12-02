@@ -1,6 +1,6 @@
-{% comment %} SBB logo: red when the "color" setting is enabled, black otherwise {% endcomment %}
-{% assign logo_color = trmnl.plugin_settings.custom_fields_values.color | default: "false" | downcase %}
-{% if logo_color == "true" %}
+{% comment %} "color" setting: red SBB logo and blue transport icons when enabled, black otherwise {% endcomment %}
+{% assign color_enabled = trmnl.plugin_settings.custom_fields_values.color | default: "false" | downcase %}
+{% if color_enabled == "true" %}
   {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAIAAAD9b0jDAAAAlUlEQVR42u2VSw6AIAxE7eAN8P4XRC9AQnChouGjg8GVdMWnfUAzE8QM7QNDh/4XOmZXJ+/DeBaJpto5AcKUummESBMWpfyRc00uQh+JOxfIlmSg2jmGmCZE3BOqrb3vFM8VU27Ni9iOQUNiQH0mfrKD/PPFEGKq3QIjkfsOpuUgpVdlPPCS5o2HKquQVpb+8XVo21gBjORR3fjaeXYAAAAASUVORK5CYII=" %}
 {% else %}
   {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg==" %}
@@ -68,6 +68,15 @@
   }
 
   /* -------- Icons & Category Mapping -------- */
+  // Transport icon color (hex, no #) when the "color" setting is enabled; empty keeps icons8's default black
+  const ICON_COLOR = '{{ color_enabled }}' === 'true' ? '2D327D' : '';
+
+  function iconImg(style, name, alt) {
+    const color = ICON_COLOR ? ICON_COLOR + '/' : '';
+    const altAttr = alt ? ` alt="${alt}"` : '';
+    return `<img class="image" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} style="height:25px;vertical-align:middle;" />`;
+  }
+
   function mapCategoryToGroup(category) {
     const c = String(category || '').toUpperCase();
     if (["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "D", "RB", "REX"].includes(c)) return "train";
@@ -81,25 +90,25 @@
   function getCablewayIconHtml() {
     const pref = String(getData('data-cablewayicon', 'Gondel')).toLowerCase();
     if (pref === 'zahnradbahn') {
-      return '<img class="image" src="https://img.icons8.com/ios/25/funicular.png" alt="funicular" style="height:25px;vertical-align:middle;" />';
+      return iconImg('ios', 'funicular', 'funicular');
     }
-    return '<img class="image" src="https://img.icons8.com/ios/25/cable-car.png" alt="cable-car" style="height:25px;vertical-align:middle;" />';
+    return iconImg('ios', 'cable-car', 'cable-car');
   }
 
   function getLineSymbol(category) {
     const c = String(category || '').toUpperCase();
     if (c === "T" || c === "TRAM")
-      return '<img class="image" src="https://img.icons8.com/ios/25/tram.png" style="height:25px;vertical-align:middle;" />';
+      return iconImg('ios', 'tram');
     if (["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE"].includes(c))
-      return '<img class="image" src="https://img.icons8.com/ios-filled/25/train.png" style="height:25px;vertical-align:middle;" />';
+      return iconImg('ios-filled', 'train');
     if (["BUS", "NFB", "SN", "B"].includes(c))
-      return '<img class="image" src="https://img.icons8.com/ios-filled/25/bus.png" style="height:25px;vertical-align:middle;" />';
+      return iconImg('ios-filled', 'bus');
     const g = mapCategoryToGroup(c);
     if (g === "ship")
-      return '<img class="image" src="https://img.icons8.com/ios/25/water-transportation.png" style="height:25px;vertical-align:middle;" />';
+      return iconImg('ios', 'water-transportation');
     if (g === "cableway")
       return getCablewayIconHtml();
-    return '<img class="image" src="https://img.icons8.com/ios-filled/25/bus.png" style="height:25px;vertical-align:middle;" />';
+    return iconImg('ios-filled', 'bus');
   }
 
   /* -------- Text Processing -------- */

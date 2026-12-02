@@ -87,7 +87,7 @@ custom_fields:
   - Ja: 'true'
   default: 'false'
   name: Farbiges SBB-Logo
-  description: "(für Farbdisplays)"
-  help_text: Wähle „Ja“, um das SBB-Logo in Rot darzustellen.
+  description: "(für Farbdisplays: rotes SBB-Logo, blaue Verkehrsmittel-Symbole)"
+  help_text: Wähle „Ja“, um das SBB-Logo in Rot und die Verkehrsmittel-Symbole in Blau darzustellen.
 name: SBB Swiss Stationboard
 refresh_interval: 15

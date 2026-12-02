@@ -68,7 +68,7 @@ https://transport.opendata.ch/v1/locations?query=Basel
 | **Hide Words** | Remove words from destination names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten destination names | `Bahnhof=Bhf.` |
 | **Cableway Icon** | Preferred icon for cable cars | `Gondel` or `Zahnradbahn` |
-| **Color** | Render the SBB logo in red (for color displays) | `Ja` or `Nein` |
+| **Color** | Red SBB logo and blue transport icons (for color displays) | `Ja` or `Nein` |
 
 ### Filter Examples
 

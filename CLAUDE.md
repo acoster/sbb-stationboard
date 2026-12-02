@@ -119,7 +119,7 @@ Common station IDs:
 - Applied after `transport_hidegroups` and `linetarget_filter`
 
 **color** (select, `'true'` / `'false'`)
-- When `'true'`, the SBB logo in the title bar is rendered in red
+- When `'true'`, the SBB logo in the title bar is rendered in red and the transport icons in blue (#2D327D, via the icons8 URL color segment)
 - Resolved in Liquid at the top of `shared.liquid` into `sbb_logo_src`, which each layout uses as the logo `src`
 
 **target_hidewords** (comma-separated)
