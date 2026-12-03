@@ -57,7 +57,7 @@ Each layout file contains:
    - CSS variable --gap-45 (spacing between columns)
 
 3. **Layout-specific JavaScript**
-   - Only the `renderDepartures(40, …)` call (40 is a cap, not the visible count); settings and data come from `shared.liquid`
+   - Only the `renderDepartures(40, …)` call (40 is a cap, not the visible count; half vertical and quadrant pass `{ shortDelay: true }`); settings and data come from `shared.liquid`
 
 ### Data Flow
 
@@ -142,13 +142,13 @@ When modifying the JavaScript:
 - Helper functions: `isBlank()`, `parseCsv()`, `esc()`, `toInt()`, `parseDate()`
 - Category mapping: `mapCategoryToGroup()` converts types to groups
 - Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs via `iconImg()`
-- Main rendering: `renderDepartures(maxRows, labelClasses?)` - called from each layout; `labelClasses` are extra Framework classes added to every row label (e.g. `'lg:label--large'`)
+- Main rendering: `renderDepartures(maxRows, labelClasses?, options?)` - called from each layout; `labelClasses` are extra Framework classes added to every row label (e.g. `'lg:label--large'`); `options.shortDelay` shows delays as `+3` instead of `+3 min` (half vertical and quadrant, where the delay column is narrow on OG)
 
 ### Layout Adjustments
 
 Column widths are defined in CSS variables:
 - Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
-- Quadrant: `col-linie: 27%`, `col-abfahrt: 14%`, `col-delay: 16%`, `col-arrival: 14%`
+- Half vertical and quadrant: `col-linie: 31%`, `col-abfahrt: 14%`, `col-delay: 12%`, `col-arrival: 14%`
 
 Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...), with `lg:` variants for TRMNL X (https://trmnl.com/framework/docs/3.4/element_sizes). Classes such as `label--big` don't exist and fail `trmnlp lint`.
 
