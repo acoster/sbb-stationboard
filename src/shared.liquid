@@ -75,7 +75,8 @@
   function iconImg(style, name, alt, extraClass) {
     const color = ICON_COLOR ? ICON_COLOR + '/' : '';
     const altAttr = alt ? ` alt="${alt}"` : '';
-    const cls = extraClass ? `image sb-icon ${extraClass}` : 'image sb-icon';
+    // image--adaptive inverts the black icons in dark mode
+    const cls = extraClass ? `image image--adaptive sb-icon ${extraClass}` : 'image image--adaptive sb-icon';
     return `<img class="${cls}" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} />`;
   }
 
@@ -193,7 +194,7 @@
   /* -------- Main Rendering Function -------- */
   // maxRows caps the rows rendered; the table's data-table-limit then hides the ones that don't fit.
   // labelClasses are optional extra Framework classes for every label, e.g. 'lg:label--large'.
-  // options.shortDelay shows delays as "+3" instead of "+3 min" (narrow layouts); "min" stays for screen readers.
+  // options.shortDelay shows delays as "+3" instead of "+3 min" (narrow layouts).
   function renderDepartures(maxRows, labelClasses, options = {}) {
     const tbody = document.getElementById('departures-body');
     const label = labelClasses ? `label ${labelClasses}` : 'label';
@@ -234,7 +235,7 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '<span class="sr-only"> min</span>' : ' min'}</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : ' min'}</span>`;
       }
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
@@ -260,19 +261,6 @@
 
 <!-- Common CSS Utilities -->
 <style>
-  /* Screen reader only (accessibility) */
-  .sr-only {
-    position: absolute !important;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    clip: rect(0 0 0 0);
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
   /* Table rows */
   /* Fixed layout so the column widths apply and long routes are cut with an ellipsis */
   .sb-table { table-layout: fixed; }

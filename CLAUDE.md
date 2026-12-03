@@ -33,7 +33,7 @@ Plugin files live in `src/` (the layout trmnlp expects). Paths below are relativ
 - Text processing utilities (cleanTarget, formatLineNumber)
 - collectConnections() - merges, de-duplicates and sorts connections from all routes
 - Main rendering function (renderDepartures) - parameterized for a row cap and optional extra label classes
-- Common CSS: a few `sb-*` classes for the table, rows and icons; sr-only, time, column alignment. Page layout and the title bar come from the Framework, not custom CSS
+- Common CSS: a few `sb-*` classes for the table, rows and icons (`image--adaptive` so they invert in dark mode); time, column alignment. Page layout and the title bar come from the Framework, not custom CSS
 
 **Layout Templates** (*.liquid files)
 - `full.liquid` - Full screen layout
@@ -50,7 +50,7 @@ Each layout file contains:
    - The Framework drops rows that don't fit the screen, so the row count adapts to OG and X; the "And N more" line is turned off (it would cost a row)
    - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast)
    - Title bar with "Live connections" (full and half horizontal only), `{{ board_title }}` and timestamp
-   - Accessibility features (screen reader support with .sr-only)
+   - No screen-reader markup: TRMNL sends a PNG to the display, so hidden text is never read
 
 2. **Layout-specific CSS**
    - Column widths (different for each layout variant)
@@ -129,8 +129,11 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
    - HTML structure, column widths, label classes
    - Only affects that particular layout variant
 
-3. Preview locally with `trmnlp serve` (sample settings in `.trmnlp.yml`) and run `trmnlp lint`; trmnlp needs Ruby 4.0+ or Docker
-4. Merging to `main` deploys via `.github/workflows/trmnl.yml` (`trmnlp push --force`, `TRMNL_API_KEY` secret)
+3. Preview locally with `trmnlp serve` (sample settings in `.trmnlp.yml`) and run `trmnlp lint` and `trmnlp test`; trmnlp needs Ruby 4.0+ or Docker
+   - Tests live in `tests/plugin_spec.rb` (RSpec, rendered in Firefox with mocked APIs and a frozen clock); `tests/support/connections.rb` holds the canned API answers and the clock (21:55 in Zurich)
+   - `it_behaves_like 'a publishable recipe'` draws every view on OG, OG portrait, X and X portrait and checks for page errors, overlapping or cut text and dark mode; the other specs check content (line numbers, delays, filters) and layout (row counts, OG portrait headers)
+   - `trmnlp test --report report` writes a page with every screen drawn (`report/` is git-ignored); CI runs the tests on every PR and uploads that report
+4. Merging to `main` deploys via `.github/workflows/trmnl.yml` (`trmnlp push --force`, `TRMNL_API_KEY` secret) once lint and tests pass
 5. Changes take effect on next polling cycle (15 seconds)
 
 ### Adding New Features
@@ -148,7 +151,7 @@ When modifying the JavaScript:
 
 Column widths are defined in CSS variables:
 - Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
-- Half vertical and quadrant: `col-lineno: 13%`, `col-linie: 28%` (quadrant 26%), `col-abfahrt: 14%`, `col-delay: 12%`, `col-arrival: 14%`
+- Half vertical and quadrant: `col-sym: 6%`, `col-lineno: 13%`, `col-linie: 26%`, `col-abfahrt: 14%`, `col-delay: 12%`, `col-arrival: 14%`
 - OG portrait (`.screen--portrait:not(.screen--lg)`; X is `screen--lg` and keeps the normal widths): each layout has its own override block. Full and half horizontal (~450px wide) narrow the delay gap; half vertical and quadrant (~205px wide) hide the icon column, switch the headers to `Dep.`/`Arr.` (`sb-long`/`sb-short` spans) and use `portrait:label--small` rows
 
 Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...), with `lg:` variants for TRMNL X (https://trmnl.com/framework/docs/3.4/element_sizes). Classes such as `label--big` don't exist and fail `trmnlp lint`.
