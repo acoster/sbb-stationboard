@@ -1,0 +1,16 @@
+# Local preview settings for `trmnlp serve` (not uploaded to TRMNL).
+# See https://github.com/usetrmnl/trmnlp
+
+time_zone: Europe/Zurich
+
+# Sample values for the custom fields defined in src/settings.yml
+custom_fields:
+  board_title: Connections
+  route_1_from: "8503000" # Zürich HB
+  route_1_to: "8500010"   # Basel SBB
+  route_2_from: ""
+  route_2_to: ""
+  route_3_from: ""
+  route_3_to: ""
+  direct: "0"
+  color: "false"

@@ -10,7 +10,7 @@ polling_url: |-
   https://transport.opendata.ch/v1/connections?from={{route_3_from}}&to={{route_3_to}}&limit=12&fields[]=connections/from/departure&fields[]=connections/from/prognosis/departure&fields[]=connections/from/station/name&fields[]=connections/to/station/name&fields[]=connections/to/arrival&fields[]=connections/to/prognosis/arrival&fields[]=connections/transfers&fields[]=connections/sections/journey/category&fields[]=connections/sections/journey/number
 polling_headers: ''
 polling_body: ''
-id: 166116
+id: 558553
 custom_fields:
 - keyname: doesnt_matter
   name: About This Plugin

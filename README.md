@@ -20,21 +20,33 @@ You need the **TRMNL Developer edition** to use private plugins:
 - One-time fee of $20 (or included with Developer edition purchase)
 - Free for BYOD (Bring Your Own Device) licenses
 
-### Import the Plugin
+### Automatic Deployment (this repository)
 
-1. Download the latest release ZIP file from this repository
-2. Go to your [TRMNL Private Plugin settings page](https://usetrmnl.com/plugin_settings?keyname=private_plugin)
-3. Click **"Import new"** and select the ZIP file
-4. The plugin will be automatically added to your playlist
+Pushes to `main` deploy the plugin with [trmnlp](https://github.com/usetrmnl/trmnlp), TRMNL's plugin CLI, via `.github/workflows/trmnl.yml`:
 
-### Alternative: Manual Setup
+- On pull requests, `trmnlp lint` checks the plugin.
+- On `main`, `trmnlp push --force` uploads `src/` to the private plugin whose ID is set in `src/settings.yml` (`id:`).
 
-If you prefer to set it up manually:
+Setup:
+1. Set `id:` in `src/settings.yml` to your private plugin's ID (the number in its settings page URL). Without an ID, `trmnlp push` creates a new plugin on every run.
+2. Add your TRMNL API key as a repository secret named `TRMNL_API_KEY` (Settings → Secrets and variables → Actions).
 
-1. Create a new Private Plugin in TRMNL
-2. Copy the contents of `settings.yml` to your plugin settings
-3. Copy each layout file (`full.liquid`, `half_horizontal.liquid`, etc.) to the corresponding layout in TRMNL
-4. Copy `shared.liquid` content (TRMNL will automatically prepend this to each layout)
+### Deploying from Your Machine
+
+trmnlp needs Ruby 4.0 or newer (or use the `trmnl/trmnlp` Docker image, see its README):
+
+```bash
+gem install trmnl_preview
+trmnlp login   # stores your API key
+trmnlp push    # uploads src/ to the plugin in src/settings.yml
+```
+
+### Manual Setup
+
+1. Create a new Private Plugin in TRMNL, or use **"Import new"** on the [Private Plugin settings page](https://usetrmnl.com/plugin_settings?keyname=private_plugin) with a ZIP of the files in `src/`
+2. Otherwise copy the contents of `src/settings.yml` to your plugin settings
+3. Copy each layout file (`src/full.liquid`, `src/half_horizontal.liquid`, etc.) to the corresponding layout in TRMNL
+4. Copy `src/shared.liquid` content (TRMNL will automatically prepend this to each layout)
 
 ## Configuration
 
@@ -93,7 +105,7 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 
 ### Files
 
-- **`shared.liquid`** - Common code automatically prepended by TRMNL
+- **`src/shared.liquid`** - Common code automatically prepended by TRMNL
   - Reads all plugin settings and polling responses into `CONFIG` and `ROUTE_RESPONSES`
   - Helper functions (data parsing, validation)
   - Icon and category mapping
@@ -101,13 +113,17 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
   - Main rendering function
   - Common CSS utilities
 
-- **Layout files** - Screen size specific templates
+- **Layout files** (`src/`) - Screen size specific templates
   - `full.liquid` - Full screen (12 connections, big labels)
   - `half_horizontal.liquid` - Half screen horizontal (5 connections)
   - `half_vertical.liquid` - Half screen vertical (12 connections)
   - `quadrant.liquid` - Quarter screen (5 connections)
 
-- **`settings.yml`** - Plugin configuration and custom fields
+- **`src/settings.yml`** - Plugin configuration, custom fields and the TRMNL plugin ID
+
+- **`.trmnlp.yml`** - Local preview settings for `trmnlp serve` (sample route values)
+
+- **`.github/workflows/trmnl.yml`** - Lint on pull requests, deploy on `main`
 
 ### Benefits of Refactored Architecture
 
@@ -122,7 +138,7 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 ### Making Changes
 
 **For common functionality:**
-- Edit `shared.liquid`
+- Edit `src/shared.liquid`
 - Changes automatically apply to all layouts
 
 **For layout-specific changes:**
@@ -131,14 +147,14 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 
 ### Adding Features
 
-1. Add helper functions to `shared.liquid`
+1. Add helper functions to `src/shared.liquid`
 2. Update `renderDepartures()` if needed
 3. Test with all layout variants
-4. Update `settings.yml` for new configuration options
+4. Update `src/settings.yml` for new configuration options
 
 ### Testing
 
-Deploy to TRMNL and test with different:
+Preview locally with `trmnlp serve` (http://localhost:4567; sample routes in `.trmnlp.yml`), and check `trmnlp lint`. Then deploy to TRMNL and test with different:
 - One, two and three routes, including routes from different origins
 - Direct-only on and off
 - Screen layouts

@@ -14,6 +14,8 @@ This is a **TRMNL plugin** that displays the next live Swiss public transport co
 
 ## Architecture
 
+Plugin files live in `src/` (the layout trmnlp expects). Paths below are relative to `src/`.
+
 ### Core Components
 
 **settings.yml** - Plugin configuration and metadata
@@ -21,6 +23,7 @@ This is a **TRMNL plugin** that displays the next live Swiss public transport co
 - Configures polling strategy (one GET URL per route to transport.opendata.ch, newline-separated)
 - Sets refresh interval (15 seconds)
 - Contains plugin metadata and help text
+- `id: 558553` is the TRMNL private plugin that `trmnlp push` updates; don't remove it
 
 **shared.liquid** - Common code shared across all layouts
 - Liquid: reads all custom fields; assigns `sbb_logo_src` and `board_title` for the layouts
@@ -125,8 +128,9 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
    - HTML structure, column widths, maxRows, labelSize parameters
    - Only affects that particular layout variant
 
-3. Test changes by deploying to TRMNL (no local testing environment)
-4. Changes take effect on next polling cycle (15 seconds)
+3. Preview locally with `trmnlp serve` (sample settings in `.trmnlp.yml`) and run `trmnlp lint`; trmnlp needs Ruby 4.0+ or Docker
+4. Merging to `main` deploys via `.github/workflows/trmnl.yml` (`trmnlp push --force`, `TRMNL_API_KEY` secret)
+5. Changes take effect on next polling cycle (15 seconds)
 
 ### Adding New Features
 
@@ -209,7 +213,7 @@ Text sizes controlled by class:
 
 ## Notes
 
-- No package.json, no dependencies, no build process
+- No package.json, no build process; deployment uses trmnlp (`gem install trmnl_preview`)
 - All code runs in TRMNL's sandboxed environment
 - Liquid variables are server-side rendered, JavaScript is client-side
 - Image assets use base64 data URIs or external icons8.com URLs
