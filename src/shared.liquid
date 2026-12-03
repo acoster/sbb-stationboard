@@ -1,16 +1,11 @@
-{% comment %} "color" setting: red SBB logo and blue transport icons when enabled, black otherwise {% endcomment %}
+{% comment %} "color" setting: blue transport icons when enabled, black otherwise {% endcomment %}
 {% assign color_enabled = trmnl.plugin_settings.custom_fields_values.color | default: "false" | downcase %}
-{% if color_enabled == "true" %}
-  {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAIAAAD9b0jDAAAAlUlEQVR42u2VSw6AIAxE7eAN8P4XRC9AQnChouGjg8GVdMWnfUAzE8QM7QNDh/4XOmZXJ+/DeBaJpto5AcKUummESBMWpfyRc00uQh+JOxfIlmSg2jmGmCZE3BOqrb3vFM8VU27Ni9iOQUNiQH0mfrKD/PPFEGKq3QIjkfsOpuUgpVdlPPCS5o2HKquQVpb+8XVo21gBjORR3fjaeXYAAAAASUVORK5CYII=" %}
-{% else %}
-  {% assign sbb_logo_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg==" %}
-{% endif %}
 {% assign cfv = trmnl.plugin_settings.custom_fields_values %}
 {% assign board_title = cfv.board_title | default: "Connections" %}
 
 <script>
   /* ================================================
-     SHARED CODE FOR SBB CONNECTIONS PLUGIN
+     SHARED CODE FOR SWISS TRANSIT CONNECTIONS PLUGIN
      ================================================ */
 
   /* -------- Configuration (from plugin settings) -------- */
@@ -287,7 +282,6 @@
   /* Title bar */
   .sb-title-bar { margin-top: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; }
   .sb-title-left { display: flex; align-items: center; }
-  .sb-title-text { margin-left: 10px; }
   .sb-instance { margin-left: auto; }
 
   /* Tabular numbers for times */

@@ -1,4 +1,4 @@
-# SBB Connections for TRMNL
+# Swiss Transit Connections for TRMNL
 
 A TRMNL e-ink display plugin showing the next live connections for up to three routes you care about on Swiss public transport (trains, trams, buses, ships, cable cars).
 
@@ -52,7 +52,9 @@ trmnlp push    # uploads src/ to the plugin in src/settings.yml
 
 ### Find Your Station IDs
 
-Routes work best with station IDs, which can be looked up via the Swiss OpenData Transport API:
+Routes work best with station IDs. Search for a stop and copy its ID on the **[station ID lookup page](https://acoster.github.io/sbb-stationboard/)** (`docs/index.html`, published with GitHub Pages).
+
+The same data is available as JSON from the Swiss OpenData Transport API:
 
 ```
 https://transport.opendata.ch/v1/locations?query=Basel
@@ -79,7 +81,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
 | **Cableway Icon** | Preferred icon for cable cars | `Gondola` or `Funicular` |
-| **Color** | Switch: red SBB logo and blue transport icons (for color displays) | on / off |
+| **Color** | Switch: blue transport icons (for color displays) | on / off |
 
 ### What a Row Shows
 
@@ -124,6 +126,8 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 - **`.trmnlp.yml`** - Local preview settings for `trmnlp serve` (sample route values)
 
 - **`.github/workflows/trmnl.yml`** - Lint on pull requests, deploy on `main`
+
+- **`docs/index.html`** - Station ID lookup page, served by GitHub Pages at https://acoster.github.io/sbb-stationboard/ (Settings → Pages → Deploy from branch `main`, folder `/docs`)
 
 ### Benefits of Refactored Architecture
 
