@@ -76,7 +76,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 | **Title** | Text shown in the title bar | `Commute` |
 | **Route 1 – From / To** | Origin and destination of the first route (required) | `8503000` → `8506000` |
 | **Route 2, Route 3** | Optional additional routes | |
-| **Direct Only** | Switch: only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | on / off |
+| **Direct Only** | Switch: only show connections without changes (filtered on the device, so fewer than 16 rows per route may remain) | on / off |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
@@ -115,11 +115,11 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
   - Main rendering function
   - Common CSS utilities
 
-- **Layout files** (`src/`) - Screen size specific templates
-  - `full.liquid` - Full screen (12 connections)
-  - `half_horizontal.liquid` - Half screen horizontal (5 connections)
-  - `half_vertical.liquid` - Half screen vertical (12 connections)
-  - `quadrant.liquid` - Quarter screen (5 connections)
+- **Layout files** (`src/`) - Screen size specific templates. Each fills its view with as many connections as fit (Framework table limit), on both TRMNL OG and X
+  - `full.liquid` - Full screen
+  - `half_horizontal.liquid` - Half screen horizontal
+  - `half_vertical.liquid` - Half screen vertical
+  - `quadrant.liquid` - Quarter screen
 
 - **`src/settings.yml`** - Plugin configuration, custom fields and the TRMNL plugin ID
 
@@ -147,7 +147,7 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 
 **For layout-specific changes:**
 - Edit the specific layout file
-- Adjust column widths or maxRows
+- Adjust column widths or label classes
 
 ### Adding Features
 
