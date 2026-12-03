@@ -1,7 +1,7 @@
-<div style="display:flex;flex-direction:column;height:100%;width:100%;">
-  <div style="flex:1 1 auto;display:flex;flex-direction:column;width:100%;">
-    <div style="width:100%;padding-left:8px;padding-right:8px;box-sizing:border-box;">
-      <table class="table table--condensed" style="width:100%;margin:0;table-layout:fixed;">
+<div class="sb-board">
+  <div class="sb-body">
+    <div class="sb-table-wrap">
+      <table class="table table--condensed sb-table">
         <thead>
           <tr>
             <!-- Column 1: Transport type – screen readers only -->
@@ -9,30 +9,30 @@
             <!-- Column 2: Line – screen readers only -->
             <th class="col-lineno"><span class="sr-only">Line</span></th>
             <!-- Column 3: Route – visible -->
-            <th class="col-linie"><span class="title title--big">Route</span></th>
+            <th class="col-linie"><span class="title">Route</span></th>
             <!-- Column 4: Departs – visible -->
-            <th class="col-abfahrt"><span class="title title--big">Departs</span></th>
+            <th class="col-abfahrt"><span class="title">Departs</span></th>
             <!-- Column 5: Delay – screen readers only -->
             <th class="col-delay"><span class="sr-only">Delay</span></th>
             <!-- Column 6: Arrives – visible, right-aligned -->
-            <th class="col-arrival"><span class="title title--big">Arrives</span></th>
+            <th class="col-arrival"><span class="title">Arrives</span></th>
           </tr>
         </thead>
         <tbody id="departures-body">
           <tr>
-            <td colspan="6"><span class="label label--big">Loading…</span></td>
+            <td colspan="6"><span class="label">Loading…</span></td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <div class="title_bar" style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;width:100%;">
-    <div style="display:flex;align-items:center;">
+  <div class="title_bar sb-title-bar">
+    <div class="sb-title-left">
       <img class="image" src="{{ sbb_logo_src }}"/>
-      <span class="title" style="margin-left:10px;">Live-Fahrplan</span>
+      <span class="title sb-title-text">Live connections</span>
     </div>
-    <span class="instance" style="margin-left:auto;">{{ board_title }}</span>
+    <span class="instance sb-instance">{{ board_title }}</span>
     <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%d.%m.%y - %H:%M" }}</span>
 
   </div>
@@ -53,5 +53,5 @@
 
 <script>
   /* Configuration and data come from shared.liquid (CONFIG, ROUTE_RESPONSES) */
-  renderDepartures(5, 'big');
+  renderDepartures(5);
 </script>

@@ -74,12 +74,12 @@ Station names also work, but they are matched loosely and are passed into the UR
 | **Title** | Text shown in the title bar | `Commute` |
 | **Route 1 – From / To** | Origin and destination of the first route (required) | `8503000` → `8506000` |
 | **Route 2, Route 3** | Optional additional routes | |
-| **Direct Only** | Only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | `Yes` or `No` |
+| **Direct Only** | Switch: only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | on / off |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
 | **Cableway Icon** | Preferred icon for cable cars | `Gondola` or `Funicular` |
-| **Color** | Red SBB logo and blue transport icons (for color displays) | `Yes` or `No` |
+| **Color** | Switch: red SBB logo and blue transport icons (for color displays) | on / off |
 
 ### What a Row Shows
 
@@ -114,7 +114,7 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
   - Common CSS utilities
 
 - **Layout files** (`src/`) - Screen size specific templates
-  - `full.liquid` - Full screen (12 connections, big labels)
+  - `full.liquid` - Full screen (12 connections)
   - `half_horizontal.liquid` - Half screen horizontal (5 connections)
   - `half_vertical.liquid` - Half screen vertical (12 connections)
   - `quadrant.liquid` - Quarter screen (5 connections)
@@ -143,7 +143,7 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 
 **For layout-specific changes:**
 - Edit the specific layout file
-- Adjust column widths, maxRows, or labelSize
+- Adjust column widths or maxRows
 
 ### Adding Features
 

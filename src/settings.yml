@@ -52,14 +52,11 @@ custom_fields:
   description: The stop you travel to (station ID or name).
   optional: true
 - keyname: direct
-  field_type: select
-  options:
-  - 'No': '0'
-  - 'Yes': '1'
-  default: '0'
+  field_type: boolean
+  default: false
   name: Direct connections only
   description: "(no changes)"
-  help_text: Choose "Yes" to only show connections without changes.
+  help_text: Turn on to only show connections without changes.
 - keyname: target_hidewords
   field_type: text
   placeholder: Zürich, Bern
@@ -90,13 +87,10 @@ custom_fields:
   description: "(Funicular or Gondola)"
   help_text: Choose which icon to use for cableways.
 - keyname: color
-  field_type: select
-  options:
-  - 'No': 'false'
-  - 'Yes': 'true'
-  default: 'false'
+  field_type: boolean
+  default: false
   name: Color mode
   description: "(for color displays: red SBB logo, blue transport icons)"
-  help_text: Choose "Yes" to show the SBB logo in red and the transport icons in blue.
+  help_text: Turn on to show the SBB logo in red and the transport icons in blue.
 name: SBB Connections
 refresh_interval: 15

@@ -1,7 +1,7 @@
-<div style="display:flex;flex-direction:column;height:100%;width:100%;">
-  <div style="flex:1 1 auto;display:flex;flex-direction:column;width:100%;">
-    <div style="width:100%;padding-left:8px;padding-right:8px;box-sizing:border-box;">
-      <table class="table table--condensed table--compact" style="width:100%;margin:0;table-layout:fixed;">
+<div class="sb-board">
+  <div class="sb-body">
+    <div class="sb-table-wrap">
+      <table class="table table--condensed table--compact sb-table">
         <thead>
           <tr>
             <!-- Column 1: Transport type – screen readers only -->
@@ -27,11 +27,11 @@
     </div>
   </div>
 
-  <div class="title_bar" style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;width:100%;">
-    <div style="display:flex;align-items:center;">
+  <div class="title_bar sb-title-bar">
+    <div class="sb-title-left">
       <img class="image" src="{{ sbb_logo_src }}"/>
     </div>
-    <span class="instance" style="margin-left:auto;">{{ board_title }}</span>
+    <span class="instance sb-instance">{{ board_title }}</span>
     <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%d.%m.%y - %H:%M" }}</span>
 
   </div>
@@ -52,5 +52,5 @@
 
 <script>
   /* Configuration and data come from shared.liquid (CONFIG, ROUTE_RESPONSES) */
-  renderDepartures(12, 'big');
+  renderDepartures(12);
 </script>

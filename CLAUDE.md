@@ -32,14 +32,14 @@ Plugin files live in `src/` (the layout trmnlp expects). Paths below are relativ
 - Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
 - Text processing utilities (cleanTarget, formatLineNumber)
 - collectConnections() - merges, de-duplicates and sorts connections from all routes
-- Main rendering function (renderDepartures) - parameterized for maxRows and labelSize
-- Common CSS utilities (sr-only, time, table base styles, column alignment)
+- Main rendering function (renderDepartures) - parameterized for maxRows and an optional Framework label size
+- Common CSS: `sb-*` classes for the board layout, title bar, rows and icons; sr-only, time, table base styles, column alignment
 
 **Layout Templates** (*.liquid files)
-- `full.liquid` - Full screen layout (12 connections, big labels)
-- `half_horizontal.liquid` - Half screen horizontal layout (5 connections, big labels)
-- `half_vertical.liquid` - Half screen vertical layout (12 connections, big labels)
-- `quadrant.liquid` - Quarter screen layout (5 connections, big labels)
+- `full.liquid` - Full screen layout (12 connections)
+- `half_horizontal.liquid` - Half screen horizontal layout (5 connections)
+- `half_vertical.liquid` - Half screen vertical layout (12 connections)
+- `quadrant.liquid` - Quarter screen layout (5 connections)
 
 ### Template Structure
 
@@ -56,7 +56,7 @@ Each layout file contains:
    - CSS variable --gap-45 (spacing between columns)
 
 3. **Layout-specific JavaScript**
-   - Only the `renderDepartures(maxRows, labelSize)` call; settings and data come from `shared.liquid`
+   - Only the `renderDepartures(maxRows)` call; settings and data come from `shared.liquid`
 
 ### Data Flow
 
@@ -87,8 +87,8 @@ Each layout file contains:
 - Swiss timezone (Europe/Zurich) for all time rendering
 
 **Layout Variants**
-- **full.liquid**: 12 rows, larger text (`label--big`, `title--big`)
-- **quadrant.liquid**: 5 rows, `title--small` headers, tighter columns
+- **full.liquid**, **half_horizontal.liquid**: default text size
+- **half_vertical.liquid**, **quadrant.liquid**: `title--small` headers, tighter columns
 
 ## Configuration Reference
 
@@ -109,12 +109,12 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 
 - `board_title` - title bar text (default "Connections")
 - `route_N_from`, `route_N_to` (N = 1..3) - routes
-- `direct` (select, `'0'` / `'1'`; `yes`/`true`/`ja` also accepted) - direct connections only, applied in `collectConnections()`
+- `direct` (boolean; `1`/`yes`/`ja` also accepted) - direct connections only, applied in `collectConnections()`
 - `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
 - `cableway_icon` (select, `Gondola` / `Funicular`; the older `Zahnradbahn` value is still recognised)
-- `color` (select, `'true'` / `'false'`) - red SBB logo (`sbb_logo_src`) and blue icons (`ICON_COLOR`, icons8 URL color segment)
+- `color` (boolean) - red SBB logo (`sbb_logo_src`) and blue icons (`ICON_COLOR`, icons8 URL color segment)
 
 ## Development Workflow
 
@@ -125,7 +125,7 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
    - Changes automatically apply to all 4 layouts
 
 2. **For layout-specific changes**: Edit the specific layout file
-   - HTML structure, column widths, maxRows, labelSize parameters
+   - HTML structure, column widths, maxRows
    - Only affects that particular layout variant
 
 3. Preview locally with `trmnlp serve` (sample settings in `.trmnlp.yml`) and run `trmnlp lint`; trmnlp needs Ruby 4.0+ or Docker
@@ -141,7 +141,7 @@ When modifying the JavaScript:
 - Helper functions: `isBlank()`, `parseCsv()`, `esc()`, `toInt()`, `parseDate()`
 - Category mapping: `mapCategoryToGroup()` converts types to groups
 - Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs via `iconImg()`
-- Main rendering: `renderDepartures(maxRows, labelSize)` - called from each layout
+- Main rendering: `renderDepartures(maxRows, labelSize?)` - called from each layout; `labelSize` must be a real Framework size (`small`, `large`, ...) or omitted
 
 ### Layout Adjustments
 
@@ -149,15 +149,18 @@ Column widths are defined in CSS variables:
 - Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
 - Quadrant: `col-linie: 27%`, `col-abfahrt: 14%`, `col-delay: 16%`, `col-arrival: 14%`
 
-Text sizes controlled by class:
-- Full: `label--big`, `title--big`
-- Quadrant: `label--small`, `title--small`
+Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...). Classes such as `label--big` don't exist and fail `trmnlp lint`.
+
+Styling rules for `trmnlp lint`:
+- At most 6 inline CSS properties across all markup: put styles in `sb-*` classes in `shared.liquid` (or the layout's `<style>` block), not `style="…"`
+- Yes/no settings must be `field_type: boolean`, not selects
+- `image_links_reachable` is ignored in `.trmnlp.yml`, because icon URLs are built at render time
 
 ### Common Tasks
 
 **Change max displayed connections:**
 - Edit the `renderDepartures()` call in the specific layout file
-- Example: Change `renderDepartures(12, 'big')` to `renderDepartures(15, 'big')`
+- Example: Change `renderDepartures(12)` to `renderDepartures(15)`
 
 **Add new transport icon:**
 - Edit `shared.liquid`:
@@ -224,7 +227,7 @@ Text sizes controlled by class:
 **Refactored (Current State):**
 - Common code extracted to `shared.liquid` (helper functions, icon mapping, rendering logic, common CSS)
 - TRMNL automatically prepends `shared.liquid` to each layout file (no manual include needed)
-- Each layout calls `renderDepartures(maxRows, labelSize)` with specific parameters
+- Each layout calls `renderDepartures(maxRows)` with its row count
 - Eliminates ~200+ lines of duplicate code per file
 - Single source of truth for business logic - changes apply to all layouts
 

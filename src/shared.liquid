@@ -80,7 +80,7 @@
   function iconImg(style, name, alt) {
     const color = ICON_COLOR ? ICON_COLOR + '/' : '';
     const altAttr = alt ? ` alt="${alt}"` : '';
-    return `<img class="image" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} style="height:25px;vertical-align:middle;" />`;
+    return `<img class="image sb-icon" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} />`;
   }
 
   function mapCategoryToGroup(category) {
@@ -193,10 +193,12 @@
   }
 
   /* -------- Main Rendering Function -------- */
+  // labelSize is an optional Framework label size ('small', 'large', ...); omit it for the default size
   function renderDepartures(maxRows, labelSize) {
     const tbody = document.getElementById('departures-body');
+    const label = labelSize ? `label label--${labelSize}` : 'label';
     const message = text =>
-      `<tr><td colspan="6"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
+      `<tr><td colspan="6"><span class="${label}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
       tbody.innerHTML = message('No route configured.');
@@ -232,7 +234,7 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${sign}${delayMinutes} min</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes} min</span>`;
       }
 
 
@@ -241,13 +243,13 @@
       if (c.transfers > 0) target += ` (${c.transfers} ${c.transfers === 1 ? 'change' : 'changes'})`;
 
       rowsHtml += `
-        <tr style="line-height:1.15;">
+        <tr class="sb-row">
           <td class="col-sym">${getLineSymbol(c.category)}</td>
-          <td class="col-lineno"><span class="label label--${labelSize}">${esc(c.line)}</span></td>
-          <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(target)}</span></td>
-          <td class="col-abfahrt"><span class="label label--${labelSize} time">${fmt(c.scheduled)}</span></td>
+          <td class="col-lineno"><span class="${label}">${esc(c.line)}</span></td>
+          <td class="col-linie"><span class="${label} sb-ellipsis">${esc(target)}</span></td>
+          <td class="col-abfahrt"><span class="${label} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
-          <td class="col-arrival"><span class="label label--${labelSize} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
+          <td class="col-arrival"><span class="${label} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
         </tr>
       `;
       shown++;
@@ -271,6 +273,22 @@
     overflow: hidden;
     white-space: nowrap;
   }
+
+  /* Board layout */
+  .sb-board { display: flex; flex-direction: column; height: 100%; width: 100%; }
+  .sb-body { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; }
+  .sb-table-wrap { width: 100%; padding-left: 8px; padding-right: 8px; box-sizing: border-box; }
+  .sb-table { width: 100%; margin: 0; table-layout: fixed; }
+  .sb-row { line-height: 1.15; }
+  .sb-icon { height: 25px; vertical-align: middle; }
+  .sb-bold { font-weight: bold; }
+  .sb-ellipsis { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Title bar */
+  .sb-title-bar { margin-top: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .sb-title-left { display: flex; align-items: center; }
+  .sb-title-text { margin-left: 10px; }
+  .sb-instance { margin-left: auto; }
 
   /* Tabular numbers for times */
   .time {
