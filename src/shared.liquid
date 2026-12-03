@@ -72,10 +72,11 @@
   // Transport icon color (hex, no #) when the "color" setting is enabled; empty keeps icons8's default black
   const ICON_COLOR = CONFIG.color ? '2D327D' : '';
 
-  function iconImg(style, name, alt) {
+  function iconImg(style, name, alt, extraClass) {
     const color = ICON_COLOR ? ICON_COLOR + '/' : '';
     const altAttr = alt ? ` alt="${alt}"` : '';
-    return `<img class="image sb-icon" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} />`;
+    const cls = extraClass ? `image sb-icon ${extraClass}` : 'image sb-icon';
+    return `<img class="${cls}" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} />`;
   }
 
   function mapCategoryToGroup(category) {
@@ -102,7 +103,8 @@
     if (g === "train") return iconImg('ios-filled', 'train');
     if (g === "ship") return iconImg('ios', 'water-transportation');
     if (g === "cableway") return getCablewayIconHtml();
-    return iconImg('ios-filled', 'bus');
+    // The bus artwork fills its whole box (mirrors included), so it is drawn smaller to match the train
+    return iconImg('ios-filled', 'bus', '', 'sb-icon--small');
   }
 
   /* -------- Text Processing -------- */
@@ -139,7 +141,8 @@
     const cat = String(category || "").toUpperCase().trim();
     const num = String(number || "").trim();
     if (!num) return cat;
-    const compact = num.replace(/\s+/g, "");
+    // Numeric line numbers can come with leading zeros (e.g. bus "000402" is line 402)
+    const compact = num.replace(/\s+/g, "").replace(/^0+(?=\d)/, "");
     if (CATEGORY_PREFIX_SET.has(cat)) {
       if (compact.toUpperCase().startsWith(cat)) return compact;
       return cat + compact.replace(/^[A-Za-z]+/, "");
@@ -241,7 +244,7 @@
       rowsHtml += `
         <tr class="sb-row">
           <td class="col-sym">${getLineSymbol(c.category)}</td>
-          <td class="col-lineno"><span class="${label}">${esc(c.line)}</span></td>
+          <td class="col-lineno"><span class="${label} sb-clip">${esc(c.line)}</span></td>
           <td class="col-linie"><span class="${label} sb-ellipsis">${esc(target)}</span></td>
           <td class="col-abfahrt"><span class="${label} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
@@ -275,8 +278,10 @@
   .sb-table { table-layout: fixed; }
   .sb-row { line-height: 1.15; }
   .sb-icon { height: 25px; vertical-align: middle; }
+  .sb-icon--small { height: 21px; }
   .sb-bold { font-weight: bold; }
-  .sb-ellipsis { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-ellipsis { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-clip { display: block; overflow: hidden; white-space: nowrap; }
 
   /* Tabular numbers for times */
   .time {
@@ -298,6 +303,21 @@
   .table td.col-arrival {
     vertical-align: middle;
   }
+
+  /* Long routes and line numbers (e.g. some bus lines) must not spill into the next column */
+  .table td.col-linie,
+  .table td.col-lineno {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Keep long line numbers apart from the route */
+  .table td.col-lineno { padding-right: 6px; }
+
+  /* Short header text for narrow portrait layouts (OG portrait is 480px wide; X is screen--lg) */
+  .sb-short { display: none; }
+  .screen--portrait:not(.screen--lg) .sb-short { display: inline; }
+  .screen--portrait:not(.screen--lg) .sb-long { display: none; }
 
   /* Right-aligned header columns */
   .table th.col-abfahrt,

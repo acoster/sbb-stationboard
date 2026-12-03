@@ -148,7 +148,8 @@ When modifying the JavaScript:
 
 Column widths are defined in CSS variables:
 - Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
-- Half vertical and quadrant: `col-linie: 31%`, `col-abfahrt: 14%`, `col-delay: 12%`, `col-arrival: 14%`
+- Half vertical and quadrant: `col-lineno: 13%`, `col-linie: 28%` (quadrant 26%), `col-abfahrt: 14%`, `col-delay: 12%`, `col-arrival: 14%`
+- OG portrait (`.screen--portrait:not(.screen--lg)`; X is `screen--lg` and keeps the normal widths): each layout has its own override block. Full and half horizontal (~450px wide) narrow the delay gap; half vertical and quadrant (~205px wide) hide the icon column, switch the headers to `Dep.`/`Arr.` (`sb-long`/`sb-short` spans) and use `portrait:label--small` rows
 
 Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...), with `lg:` variants for TRMNL X (https://trmnl.com/framework/docs/3.4/element_sizes). Classes such as `label--big` don't exist and fail `trmnlp lint`.
 
