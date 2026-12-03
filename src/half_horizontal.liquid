@@ -1,0 +1,57 @@
+<div class="sb-board">
+  <div class="sb-body">
+    <div class="sb-table-wrap">
+      <table class="table table--condensed sb-table">
+        <thead>
+          <tr>
+            <!-- Column 1: Transport type – screen readers only -->
+            <th class="col-sym"><span class="sr-only">Transport type</span></th>
+            <!-- Column 2: Line – screen readers only -->
+            <th class="col-lineno"><span class="sr-only">Line</span></th>
+            <!-- Column 3: Route – visible -->
+            <th class="col-linie"><span class="title">Route</span></th>
+            <!-- Column 4: Departs – visible -->
+            <th class="col-abfahrt"><span class="title">Departs</span></th>
+            <!-- Column 5: Delay – screen readers only -->
+            <th class="col-delay"><span class="sr-only">Delay</span></th>
+            <!-- Column 6: Arrives – visible, right-aligned -->
+            <th class="col-arrival"><span class="title">Arrives</span></th>
+          </tr>
+        </thead>
+        <tbody id="departures-body">
+          <tr>
+            <td colspan="6"><span class="label">Loading…</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="title_bar sb-title-bar">
+    <div class="sb-title-left">
+      <img class="image" src="{{ sbb_logo_src }}"/>
+      <span class="title sb-title-text">Live connections</span>
+    </div>
+    <span class="instance sb-instance">{{ board_title }}</span>
+    <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%d.%m.%y - %H:%M" }}</span>
+
+  </div>
+</div>
+
+<!-- Layout-specific CSS -->
+<style>
+  :root { --gap-45: 25px; } /* gap between columns 4 and 5 */
+
+  /* Column widths for half horizontal layout */
+  .col-sym    { width:5%;  text-align:left; }
+  .col-lineno { width:10%; text-align:left; }
+  .col-linie  { width:40%; text-align:left; }
+  .col-abfahrt{ width:15%; text-align:right; padding-right:0 !important; white-space:nowrap; }
+  .col-delay  { width:15%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-arrival{ width:15%;  text-align:right; padding-right:2px !important; white-space:nowrap; }
+</style>
+
+<script>
+  /* Configuration and data come from shared.liquid (CONFIG, ROUTE_RESPONSES) */
+  renderDepartures(5);
+</script>

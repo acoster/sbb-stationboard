@@ -22,9 +22,9 @@
     cablewayIcon: {{ cfv.cableway_icon | default: "Gondola" | json }},
     color: {{ color_enabled | json }} === 'true',
     routes: [
-      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }}, walkingTime: {{ cfv.route_1_walking_time | default: 0 | json }} },
-      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }}, walkingTime: {{ cfv.route_2_walking_time | default: 0 | json }} },
-      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }}, walkingTime: {{ cfv.route_3_walking_time | default: 0 | json }} }
+      { from: {{ cfv.route_1_from | default: "" | json }}, to: {{ cfv.route_1_to | default: "" | json }} },
+      { from: {{ cfv.route_2_from | default: "" | json }}, to: {{ cfv.route_2_to | default: "" | json }} },
+      { from: {{ cfv.route_3_from | default: "" | json }}, to: {{ cfv.route_3_to | default: "" | json }} }
     ]
   };
 
@@ -80,7 +80,7 @@
   function iconImg(style, name, alt) {
     const color = ICON_COLOR ? ICON_COLOR + '/' : '';
     const altAttr = alt ? ` alt="${alt}"` : '';
-    return `<img class="image" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} style="height:25px;vertical-align:middle;" />`;
+    return `<img class="image sb-icon" src="https://img.icons8.com/${style}/25/${color}${name}.png"${altAttr} />`;
   }
 
   function mapCategoryToGroup(category) {
@@ -179,8 +179,7 @@
           fromName: c?.from?.station?.name || route.from,
           toName: c?.to?.station?.name || route.to,
           // Prefer the API's transfer count; fall back to counting vehicle legs
-          transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1)),
-          walkingTime: toInt(route.walkingTime, 0)
+          transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1))
         };
         // The connections endpoint has no direct-only parameter, so filter here
         if (CONFIG.directOnly && item.transfers > 0) continue;
@@ -194,10 +193,12 @@
   }
 
   /* -------- Main Rendering Function -------- */
+  // labelSize is an optional Framework label size ('small', 'large', ...); omit it for the default size
   function renderDepartures(maxRows, labelSize) {
     const tbody = document.getElementById('departures-body');
+    const label = labelSize ? `label label--${labelSize}` : 'label';
     const message = text =>
-      `<tr><td colspan="7"><span class="label label--${labelSize}">${esc(text)}</span></td></tr>`;
+      `<tr><td colspan="6"><span class="${label}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
       tbody.innerHTML = message('No route configured.');
@@ -233,24 +234,22 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${sign}${delayMinutes} min</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes} min</span>`;
       }
 
-      const losUm = new Date(c.actual.getTime() - c.walkingTime * 60000);
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
       if (c.transfers > 0) target += ` (${c.transfers} ${c.transfers === 1 ? 'change' : 'changes'})`;
 
       rowsHtml += `
-        <tr style="line-height:1.15;">
+        <tr class="sb-row">
           <td class="col-sym">${getLineSymbol(c.category)}</td>
-          <td class="col-lineno"><span class="label label--${labelSize}">${esc(c.line)}</span></td>
-          <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(target)}</span></td>
-          <td class="col-abfahrt"><span class="label label--${labelSize} time">${fmt(c.scheduled)}</span></td>
+          <td class="col-lineno"><span class="${label}">${esc(c.line)}</span></td>
+          <td class="col-linie"><span class="${label} sb-ellipsis">${esc(target)}</span></td>
+          <td class="col-abfahrt"><span class="${label} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
-          <td class="col-arrival"><span class="label label--${labelSize} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
-          <td class="col-losum"><span class="label label--${labelSize} time">${fmt(losUm)}</span></td>
+          <td class="col-arrival"><span class="${label} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
         </tr>
       `;
       shown++;
@@ -275,6 +274,22 @@
     white-space: nowrap;
   }
 
+  /* Board layout */
+  .sb-board { display: flex; flex-direction: column; height: 100%; width: 100%; }
+  .sb-body { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; }
+  .sb-table-wrap { width: 100%; padding-left: 8px; padding-right: 8px; box-sizing: border-box; }
+  .sb-table { width: 100%; margin: 0; table-layout: fixed; }
+  .sb-row { line-height: 1.15; }
+  .sb-icon { height: 25px; vertical-align: middle; }
+  .sb-bold { font-weight: bold; }
+  .sb-ellipsis { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Title bar */
+  .sb-title-bar { margin-top: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .sb-title-left { display: flex; align-items: center; }
+  .sb-title-text { margin-left: 10px; }
+  .sb-instance { margin-left: auto; }
+
   /* Tabular numbers for times */
   .time {
     font-variant-numeric: tabular-nums;
@@ -292,21 +307,18 @@
   .table td.col-linie,
   .table td.col-abfahrt,
   .table td.col-delay,
-  .table td.col-arrival,
-  .table td.col-losum {
+  .table td.col-arrival {
     vertical-align: middle;
   }
 
   /* Right-aligned header columns */
   .table th.col-abfahrt,
-  .table th.col-arrival,
-  .table th.col-losum {
+  .table th.col-arrival {
     text-align: right !important;
   }
 
   .table th.col-abfahrt .title,
-  .table th.col-arrival .title,
-  .table th.col-losum .title {
+  .table th.col-arrival .title {
     display: block;
     text-align: right !important;
     margin: 0;
