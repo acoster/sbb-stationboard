@@ -141,7 +141,8 @@
     const cat = String(category || "").toUpperCase().trim();
     const num = String(number || "").trim();
     if (!num) return cat;
-    const compact = num.replace(/\s+/g, "");
+    // Numeric line numbers can come with leading zeros (e.g. bus "000402" is line 402)
+    const compact = num.replace(/\s+/g, "").replace(/^0+(?=\d)/, "");
     if (CATEGORY_PREFIX_SET.has(cat)) {
       if (compact.toUpperCase().startsWith(cat)) return compact;
       return cat + compact.replace(/^[A-Za-z]+/, "");
