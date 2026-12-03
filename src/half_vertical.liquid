@@ -2,16 +2,16 @@
   <table class="table table--condensed table--compact sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
     <thead>
       <tr>
-        <!-- Column 1: Transport type – screen readers only -->
-        <th class="col-sym"><span class="sr-only">Transport type</span></th>
-        <!-- Column 2: Line – screen readers only -->
-        <th class="col-lineno"><span class="sr-only">Line</span></th>
+        <!-- Column 1: Transport type – no heading -->
+        <th class="col-sym"></th>
+        <!-- Column 2: Line – no heading -->
+        <th class="col-lineno"></th>
         <!-- Column 3: Route – visible -->
         <th class="col-linie"><span class="title title--small lg:title--base">Route</span></th>
         <!-- Column 4: Departs – visible -->
         <th class="col-abfahrt"><span class="title title--small lg:title--base"><span class="sb-long">Departs</span><span class="sb-short">Dep.</span></span></th>
-        <!-- Column 5: Delay – screen readers only -->
-        <th class="col-delay"><span class="sr-only">Delay</span></th>
+        <!-- Column 5: Delay – no heading -->
+        <th class="col-delay"></th>
         <!-- Column 6: Arrives – visible, right-aligned -->
         <th class="col-arrival"><span class="title title--small lg:title--base"><span class="sb-long">Arrives</span><span class="sb-short">Arr.</span></span></th>
       </tr>
@@ -34,9 +34,9 @@
   :root { --gap-45: 10px; } /* gap between columns 4 and 5 */
 
   /* Column widths for half vertical layout */
-  .col-sym    { width:8%;  text-align:left; }
+  .col-sym    { width:6%;  text-align:left; }
   .col-lineno { width:13%; text-align:left; }
-  .col-linie  { width:28%; text-align:left; }
+  .col-linie  { width:26%; text-align:left; }
   .col-abfahrt{ width:14%; text-align:right; padding-right:0 !important; white-space:nowrap; }
   .col-delay  { width:12%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
   .col-arrival{ width:14%;  text-align:right; padding-right:1px !important; white-space:nowrap; }

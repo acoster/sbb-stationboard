@@ -1,0 +1,111 @@
+# frozen_string_literal: true
+
+require_relative 'support/connections'
+
+# Run with `trmnlp test` (add `--report report` for a page of every screen it drew).
+# Docs: https://github.com/usetrmnl/trmnlp#testing-plugins
+RSpec.describe 'Swiss transit connections' do
+  let(:mocks) { Connections.mocks }
+  let(:now) { Connections::NOW }
+  let(:custom_fields) do
+    { 'board_title' => 'Connections', 'route_1_from' => '8503000', 'route_1_to' => '8500010',
+      'route_2_from' => '', 'route_2_to' => '', 'route_3_from' => '', 'route_3_to' => '' }
+  end
+
+  # Every view on OG (1- and 2-bit), OG portrait, X and X portrait: no page errors, no overlapping or cut
+  # text, content kept in dark mode, a failing API, and every select and boolean option.
+  it_behaves_like 'a publishable recipe'
+
+  def draw(view: 'full', device: 'og_plus', orientation: :landscape, **fields)
+    trmnl.render(view:, device:, orientation:, mocks:, now:, custom_fields: custom_fields.merge(fields))
+  end
+
+  # The rendered page is a static copy, so visibility comes from the live browser: the Framework hides the rows
+  # that don't fit with display: none, and the OG portrait rules hide columns from the stylesheet.
+  def visible_rows(screen) = screen.all('tr.sb-row').first(visible_row_count(screen))
+  def visible_row_count(screen) = screen.evaluate("[...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent).length")
+  def shown?(screen, selector) = screen.evaluate("[...document.querySelectorAll('#{selector}')].some(e => e.offsetParent)")
+  def cell_text(row, selector) = row.find(selector).text.strip
+
+  describe 'connections' do
+    it 'lists the route in departure order with departure and arrival times' do
+      rows = visible_rows(draw)
+      expect(rows.first).to have_text('21:59').and have_text('22:52').and have_text('Basel SBB')
+      expect(rows[1]).to have_text('22:14')
+    end
+
+    it 'strips leading zeros from line numbers' do
+      row = visible_rows(draw).first
+      expect(cell_text(row, '.col-lineno')).to eq('402')
+    end
+
+    it 'shows delays, short in the narrow views' do
+      expect(cell_text(visible_rows(draw)[1], '.col-delay')).to eq('+3 min')
+      expect(visible_rows(draw(view: 'quadrant'))[1].find('.col-delay').text).to start_with('+3')
+    end
+
+    it 'counts the changes after the destination' do
+      expect(visible_rows(draw)[2]).to have_text('Basel SBB (1 change)')
+      expect(visible_rows(draw)[4]).to have_text('Basel SBB (2 changes)')
+    end
+
+    it 'drops connections with changes when direct only is on' do
+      screen = draw('direct' => 'true')
+      expect(screen).to have_no_text('change')
+      expect(visible_rows(screen).first).to have_text('21:59')
+    end
+
+    it 'hides connections leaving sooner than the minimum departure offset' do
+      expect(visible_rows(draw('minDepartureOffset' => '10')).first).to have_text('22:14')
+    end
+
+    it 'shows the origin when routes start at different stations' do
+      screen = draw('route_2_from' => '8591209', 'route_2_to' => '8503000')
+      expect(screen).to have_text('Zürich HB – Basel SBB').and have_text('Zürich, Im Hagacker – Zürich HB')
+    end
+
+    it 'hides and abbreviates words in station names' do
+      screen = draw('target_hidewords' => 'SBB', 'target_abbreviations' => 'Basel=BS')
+      expect(cell_text(visible_rows(screen).first, '.col-linie')).to eq('BS')
+    end
+
+    it 'says so when no route is configured' do
+      expect(draw('route_1_from' => '', 'route_1_to' => '')).to have_text('No route configured.')
+    end
+  end
+
+  describe 'fitting the screen' do
+    it 'shows more connections on X than on OG' do
+      expect(visible_row_count(draw(device: 'v2'))).to be > visible_row_count(draw)
+    end
+
+    it 'drops the rows that do not fit without an "And N more" line' do
+      screen = draw(view: 'quadrant')
+      expect(visible_row_count(screen)).to be_between(1, 15)
+      expect(screen).to have_no_text(/And \d+ more/)
+    end
+
+    %w[full half_horizontal half_vertical quadrant].each do |view|
+      it "keeps the #{view} view inside its bounds on OG portrait" do
+        expect(draw(view:, orientation: :portrait)).to have_no_overflow
+      end
+    end
+  end
+
+  describe 'narrow views on OG portrait' do
+    %w[half_vertical quadrant].each do |view|
+      it "drops the icon column and shortens the headers in #{view}" do
+        screen = draw(view:, orientation: :portrait)
+        expect(shown?(screen, 'th .sb-short')).to be(true)
+        expect(shown?(screen, 'th .sb-long')).to be(false)
+        expect(shown?(screen, 'td.col-sym')).to be(false)
+      end
+
+      it "keeps the icons and full headers in #{view} on X portrait" do
+        screen = draw(view:, device: 'v2', orientation: :portrait)
+        expect(shown?(screen, 'th .sb-long')).to be(true)
+        expect(shown?(screen, 'td.col-sym img')).to be(true)
+      end
+    end
+  end
+end
