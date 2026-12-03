@@ -46,8 +46,8 @@ Plugin files live in `src/` (the layout trmnlp expects). Paths below are relativ
 Each layout file contains:
 
 1. **HTML structure**
-   - `<div class="layout layout--col layout--top">` with the table (`h--full`, `data-table-limit="true"`), then the `title_bar` after it (not inside a custom wrapper)
-   - The Framework drops rows that don't fit the screen and adds an "And N more" line, so the row count adapts to OG and X
+   - `<div class="layout layout--col layout--top">` with the table (`h--full`, `data-table-limit="true"`, `data-table-overflow-counter="false"`), then the `title_bar` after it (not inside a custom wrapper)
+   - The Framework drops rows that don't fit the screen, so the row count adapts to OG and X; the "And N more" line is turned off (it would cost a row)
    - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast)
    - Title bar with "Live connections" (full and half horizontal only), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
