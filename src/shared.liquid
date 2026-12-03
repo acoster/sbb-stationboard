@@ -190,7 +190,8 @@
   /* -------- Main Rendering Function -------- */
   // maxRows caps the rows rendered; the table's data-table-limit then hides the ones that don't fit.
   // labelClasses are optional extra Framework classes for every label, e.g. 'lg:label--large'.
-  function renderDepartures(maxRows, labelClasses) {
+  // options.shortDelay shows delays as "+3" instead of "+3 min" (narrow layouts); "min" stays for screen readers.
+  function renderDepartures(maxRows, labelClasses, options = {}) {
     const tbody = document.getElementById('departures-body');
     const label = labelClasses ? `label ${labelClasses}` : 'label';
     const message = text =>
@@ -230,9 +231,8 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes} min</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '<span class="sr-only"> min</span>' : ' min'}</span>`;
       }
-
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
