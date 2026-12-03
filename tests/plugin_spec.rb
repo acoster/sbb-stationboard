@@ -85,6 +85,21 @@ RSpec.describe 'Swiss transit connections' do
       expect(screen).to have_no_text(/And \d+ more/)
     end
 
+    # Two routes give 18 connections, more than any view holds, so every view drops rows.
+    TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.product(TRMNLP::Testing::PUBLISHABLE_RECIPE_SCREENS).each do |view, screen|
+      it "ends the #{view} view on a whole row above the title bar on #{TRMNLP::Testing.screen_name(screen)}" do
+        page = draw(view:, **screen, 'route_2_from' => '8591209', 'route_2_to' => '8503000')
+        gap = page.evaluate(<<~JS)
+          (() => {
+            const rows = [...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent);
+            return document.querySelector('.title_bar').getBoundingClientRect().top -
+                   rows[rows.length - 1].getBoundingClientRect().bottom;
+          })()
+        JS
+        expect(gap).to be >= 0
+      end
+    end
+
     %w[full half_horizontal half_vertical quadrant].each do |view|
       it "keeps the #{view} view inside its bounds on OG portrait" do
         expect(draw(view:, orientation: :portrait)).to have_no_overflow

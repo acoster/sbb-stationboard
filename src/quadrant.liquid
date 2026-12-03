@@ -1,27 +1,30 @@
 <div class="layout layout--col layout--top">
-  <table class="table table--condensed table--compact sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
-    <thead>
-      <tr>
-        <!-- Column 1: Transport type – no heading -->
-        <th class="col-sym"></th>
-        <!-- Column 2: Line – no heading -->
-        <th class="col-lineno"></th>
-        <!-- Column 3: Route – visible -->
-        <th class="col-linie"><span class="title title--small lg:title--base">Route</span></th>
-        <!-- Column 4: Departs – visible, right-aligned -->
-        <th class="col-abfahrt"><span class="title title--small lg:title--base"><span class="sb-long">Departs</span><span class="sb-short">Dep.</span></span></th>
-        <!-- Column 5: Delay – no heading -->
-        <th class="col-delay"></th>
-        <!-- Column 6: Arrives – visible, right-aligned -->
-        <th class="col-arrival"><span class="title title--small lg:title--base"><span class="sb-long">Arrives</span><span class="sb-short">Arr.</span></span></th>
-      </tr>
-    </thead>
-    <tbody id="departures-body">
-      <tr>
-        <td colspan="6"><span class="label label--small">Loading…</span></td>
-      </tr>
-    </tbody>
-  </table>
+  <!-- Wrapper without padding: the table limit takes its parent's height as the budget, and in the half and quadrant views .layout has 10px padding -->
+  <div class="h--full">
+    <table class="table table--condensed table--compact sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
+      <thead>
+        <tr>
+          <!-- Column 1: Transport type – no heading -->
+          <th class="col-sym"></th>
+          <!-- Column 2: Line – no heading -->
+          <th class="col-lineno"></th>
+          <!-- Column 3: Route – visible -->
+          <th class="col-linie"><span class="title title--small lg:title--base">Route</span></th>
+          <!-- Column 4: Departs – visible, right-aligned -->
+          <th class="col-abfahrt"><span class="title title--small lg:title--base"><span class="sb-long">Departs</span><span class="sb-short">Dep.</span></span></th>
+          <!-- Column 5: Delay – no heading -->
+          <th class="col-delay"></th>
+          <!-- Column 6: Arrives – visible, right-aligned -->
+          <th class="col-arrival"><span class="title title--small lg:title--base"><span class="sb-long">Arrives</span><span class="sb-short">Arr.</span></span></th>
+        </tr>
+      </thead>
+      <tbody id="departures-body">
+        <tr>
+          <td colspan="6"><span class="label label--small">Loading…</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <div class="title_bar">
