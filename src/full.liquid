@@ -1,21 +1,24 @@
 <div class="layout layout--col layout--top">
-  <table class="table table--condensed sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
-    <thead>
-      <tr>
-        <th class="col-sym"></th>
-        <th class="col-lineno"></th>
-        <th class="col-linie"><span class="title lg:title--large">Route</span></th>
-        <th class="col-abfahrt"><span class="title lg:title--large">Departs</span></th>
-        <th class="col-delay"></th>
-        <th class="col-arrival"><span class="title lg:title--large">Arrives</span></th>
-      </tr>
-    </thead>
-    <tbody id="departures-body">
-      <tr>
-        <td colspan="6"><span class="label lg:label--large">Loading…</span></td>
-      </tr>
-    </tbody>
-  </table>
+  <!-- Wrapper without padding: the table limit takes its parent's height as the budget, and in the half and quadrant views .layout has 10px padding -->
+  <div class="h--full">
+    <table class="table table--condensed sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
+      <thead>
+        <tr>
+          <th class="col-sym"></th>
+          <th class="col-lineno"></th>
+          <th class="col-linie"><span class="title lg:title--large">Route</span></th>
+          <th class="col-abfahrt"><span class="title lg:title--large">Departs</span></th>
+          <th class="col-delay"></th>
+          <th class="col-arrival"><span class="title lg:title--large">Arrives</span></th>
+        </tr>
+      </thead>
+      <tbody id="departures-body">
+        <tr>
+          <td colspan="6"><span class="label lg:label--large">Loading…</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <div class="title_bar">
