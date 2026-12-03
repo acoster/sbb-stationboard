@@ -76,7 +76,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 | **Title** | Text shown in the title bar | `Commute` |
 | **Route 1 – From / To** | Origin and destination of the first route (required) | `8503000` → `8506000` |
 | **Route 2, Route 3** | Optional additional routes | |
-| **Direct Only** | Switch: only show connections without changes (filtered on the device, so fewer than 12 rows per route may remain) | on / off |
+| **Direct Only** | Switch: only show connections without changes (filtered on the device, so fewer than 16 rows per route may remain) | on / off |
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |

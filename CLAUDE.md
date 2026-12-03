@@ -162,7 +162,7 @@ Styling rules for `trmnlp lint`:
 
 **Change how many connections are shown:**
 - The visible count follows the screen: the table's `data-table-limit="true"` hides rows that don't fit
-- `renderDepartures(40, …)` only caps how many rows are rendered; the API returns at most `limit` (12) connections per route, so a single route can't show more than 12
+- `renderDepartures(40, …)` only caps how many rows are rendered; the API returns at most `limit` (16, the API maximum) connections per route, so a single route can't show more than 16. `page` doesn't help: the API cuts every page out of the first 16 connections after the requested time
 
 **Add new transport icon:**
 - Edit `shared.liquid`:
