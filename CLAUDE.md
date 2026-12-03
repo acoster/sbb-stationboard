@@ -26,7 +26,7 @@ Plugin files live in `src/` (the layout trmnlp expects). Paths below are relativ
 - `id: 558553` is the TRMNL private plugin that `trmnlp push` updates; don't remove it
 
 **shared.liquid** - Common code shared across all layouts
-- Liquid: reads all custom fields; assigns `sbb_logo_src` and `board_title` for the layouts
+- Liquid: reads all custom fields; assigns `board_title` for the layouts
 - `CONFIG` object (settings, via Liquid `json` filter) and `ROUTE_RESPONSES` (`IDX_0`..`IDX_2`)
 - JavaScript helper functions (isBlank, parseCsv, esc, toInt, parseDate)
 - Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
@@ -48,7 +48,7 @@ Each layout file contains:
 1. **HTML structure**
    - Flexbox layout with table for connections
    - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast)
-   - Title bar with SBB logo (`{{ sbb_logo_src }}`), `{{ board_title }}` and timestamp
+   - Title bar with "Live connections" (full and half horizontal only), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
 
 2. **Layout-specific CSS**
@@ -79,7 +79,7 @@ Each layout file contains:
 - Hide words in station names (e.g., remove "Zürich" or "Bahnhof")
 - Abbreviate station words (e.g., "Bahnhof=Bhf.")
 - Configurable cableway icon (Gondola vs Funicular)
-- Color mode: red SBB logo, blue transport icons
+- Color mode: blue transport icons
 
 **Time Handling**
 - Minimum departure offset: hide connections whose expected departure is less than N minutes away
@@ -94,9 +94,9 @@ Each layout file contains:
 
 ### Route Configuration
 
-Each route has a `route_N_from` and `route_N_to` field. Station IDs are the most reliable value; look them up via:
+Each route has a `route_N_from` and `route_N_to` field. Station IDs are the most reliable value; users look them up on the station ID lookup page (https://acoster.github.io/sbb-stationboard/, source `docs/index.html`, served by GitHub Pages from `/docs` on `main`). It calls the API directly from the browser:
 ```
-https://transport.opendata.ch/v1/locations?query=Basel
+https://transport.opendata.ch/v1/locations?type=station&query=Basel
 ```
 
 Common station IDs:
@@ -114,7 +114,7 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
 - `cableway_icon` (select, `Gondola` / `Funicular`; the older `Zahnradbahn` value is still recognised)
-- `color` (boolean) - red SBB logo (`sbb_logo_src`) and blue icons (`ICON_COLOR`, icons8 URL color segment)
+- `color` (boolean) - blue icons (`ICON_COLOR`, icons8 URL color segment)
 
 ## Development Workflow
 
@@ -213,6 +213,12 @@ Styling rules for `trmnlp lint`:
     ]
   }
   ```
+
+## Marketplace Listing
+
+- `name` (max 50 chars), `description` (max 35 chars) and `recipe_overview` (min 100 words) are top-level keys in `settings.yml`
+- Contact for users: `github_url` in the `author_bio` field (trmnlp's `author_contact_method` check also accepts `email_address` or `learn_more_url`)
+- No operator branding: the plugin does not use the SBB name or logo and states it is not affiliated with any operator
 
 ## Notes
 

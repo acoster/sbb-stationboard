@@ -26,30 +26,30 @@ custom_fields:
 - keyname: route_1_from
   field_type: string
   name: Route 1 – From
-  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); look it up at <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); find it with the <a href="https://acoster.github.io/sbb-stationboard/" class="underline">station ID lookup</a>.
 - keyname: route_1_to
   field_type: string
   name: Route 1 – To
-  description: The stop you travel to (station ID or name).
+  description: The stop you travel to (station ID or name); find IDs with the <a href="https://acoster.github.io/sbb-stationboard/" class="underline">station ID lookup</a>.
 - keyname: route_2_from
   field_type: string
   name: Route 2 – From
-  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); look it up at <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); find it with the <a href="https://acoster.github.io/sbb-stationboard/" class="underline">station ID lookup</a>.
   optional: true
 - keyname: route_2_to
   field_type: string
   name: Route 2 – To
-  description: The stop you travel to (station ID or name).
+  description: The stop you travel to (station ID or name); find IDs with the <a href="https://acoster.github.io/sbb-stationboard/" class="underline">station ID lookup</a>.
   optional: true
 - keyname: route_3_from
   field_type: string
   name: Route 3 – From
-  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); look it up at <a href="https://transport.opendata.ch/v1/locations?query=Basel">transport.opendata.ch/v1/locations?query=Basel</a>
+  description: The stop you depart from. A station ID is the most reliable value (e.g. 8503000 for Zürich HB); find it with the <a href="https://acoster.github.io/sbb-stationboard/" class="underline">station ID lookup</a>.
   optional: true
 - keyname: route_3_to
   field_type: string
   name: Route 3 – To
-  description: The stop you travel to (station ID or name).
+  description: The stop you travel to (station ID or name); find IDs with the <a href="https://acoster.github.io/sbb-stationboard/" class="underline">station ID lookup</a>.
   optional: true
 - keyname: direct
   field_type: boolean
@@ -90,7 +90,10 @@ custom_fields:
   field_type: boolean
   default: false
   name: Color mode
-  description: "(for color displays: red SBB logo, blue transport icons)"
-  help_text: Turn on to show the SBB logo in red and the transport icons in blue.
-name: SBB Connections
+  description: "(for color displays: blue transport icons)"
+  help_text: Turn on to show the transport icons in blue.
+name: Swiss Transit Connections
+description: Live connections for your routes
+recipe_overview: >-
+  Swiss Transit Connections shows the next live public transport connections for the routes you care about, instead of a full departure board you have to scan. Set up to three routes, each with a departure stop and a destination, and the plugin lists the upcoming connections for all of them in one list sorted by departure time. Each row shows the transport type, the line, the route, the scheduled departure, the current delay and the arrival time at your destination, so you can see at a glance which train, tram, bus, boat or cableway to take. Connections that need a change are marked with the number of changes, and a switch hides them to show direct connections only. You can hide connections that leave too soon to catch, shorten long station names with your own abbreviations, and turn on color mode for color displays. Routes work best with station IDs; the settings link to a station ID lookup page where you can search for any Swiss stop and copy its ID. Data comes from the free transport.opendata.ch API, which covers trains, trams, buses, boats and cableways across Switzerland. This plugin is not affiliated with SBB or any other transport operator.
 refresh_interval: 15
