@@ -115,11 +115,11 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
   - Main rendering function
   - Common CSS utilities
 
-- **Layout files** (`src/`) - Screen size specific templates
-  - `full.liquid` - Full screen (12 connections)
-  - `half_horizontal.liquid` - Half screen horizontal (5 connections)
-  - `half_vertical.liquid` - Half screen vertical (12 connections)
-  - `quadrant.liquid` - Quarter screen (5 connections)
+- **Layout files** (`src/`) - Screen size specific templates. Each fills its view with as many connections as fit (Framework table limit), on both TRMNL OG and X
+  - `full.liquid` - Full screen
+  - `half_horizontal.liquid` - Half screen horizontal
+  - `half_vertical.liquid` - Half screen vertical
+  - `quadrant.liquid` - Quarter screen
 
 - **`src/settings.yml`** - Plugin configuration, custom fields and the TRMNL plugin ID
 
@@ -147,7 +147,7 @@ This plugin uses the `connections` endpoint of the [Swiss OpenData Transport API
 
 **For layout-specific changes:**
 - Edit the specific layout file
-- Adjust column widths or maxRows
+- Adjust column widths or label classes
 
 ### Adding Features
 

@@ -1,40 +1,33 @@
-<div class="sb-board">
-  <div class="sb-body">
-    <div class="sb-table-wrap">
-      <table class="table table--condensed sb-table">
-        <thead>
-          <tr>
-            <!-- Column 1: Transport type – screen readers only -->
-            <th class="col-sym"><span class="sr-only">Transport type</span></th>
-            <!-- Column 2: Line – screen readers only -->
-            <th class="col-lineno"><span class="sr-only">Line</span></th>
-            <!-- Column 3: Route – visible -->
-            <th class="col-linie"><span class="title">Route</span></th>
-            <!-- Column 4: Departs – visible -->
-            <th class="col-abfahrt"><span class="title">Departs</span></th>
-            <!-- Column 5: Delay – screen readers only -->
-            <th class="col-delay"><span class="sr-only">Delay</span></th>
-            <!-- Column 6: Arrives – visible, right-aligned -->
-            <th class="col-arrival"><span class="title">Arrives</span></th>
-          </tr>
-        </thead>
-        <tbody id="departures-body">
-          <tr>
-            <td colspan="6"><span class="label">Loading…</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+<div class="layout layout--col layout--top">
+  <table class="table table--condensed sb-table h--full" data-table-limit="true">
+    <thead>
+      <tr>
+        <!-- Column 1: Transport type – screen readers only -->
+        <th class="col-sym"><span class="sr-only">Transport type</span></th>
+        <!-- Column 2: Line – screen readers only -->
+        <th class="col-lineno"><span class="sr-only">Line</span></th>
+        <!-- Column 3: Route – visible -->
+        <th class="col-linie"><span class="title lg:title--large">Route</span></th>
+        <!-- Column 4: Departs – visible -->
+        <th class="col-abfahrt"><span class="title lg:title--large">Departs</span></th>
+        <!-- Column 5: Delay – screen readers only -->
+        <th class="col-delay"><span class="sr-only">Delay</span></th>
+        <!-- Column 6: Arrives – visible, right-aligned -->
+        <th class="col-arrival"><span class="title lg:title--large">Arrives</span></th>
+      </tr>
+    </thead>
+    <tbody id="departures-body">
+      <tr>
+        <td colspan="6"><span class="label lg:label--large">Loading…</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-  <div class="title_bar sb-title-bar">
-    <div class="sb-title-left">
-      <span class="title">Live connections</span>
-    </div>
-    <span class="instance sb-instance">{{ board_title }}</span>
-    <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%d.%m.%y - %H:%M" }}</span>
-
-  </div>
+<div class="title_bar">
+  <span class="title">Live connections</span>
+  <span class="instance">{{ board_title }}</span>
+  <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%d.%m.%y - %H:%M" }}</span>
 </div>
 
 <!-- Layout-specific CSS -->
@@ -51,6 +44,7 @@
 </style>
 
 <script>
-  /* Configuration and data come from shared.liquid (CONFIG, ROUTE_RESPONSES) */
-  renderDepartures(5);
+  /* Configuration and data come from shared.liquid (CONFIG, ROUTE_RESPONSES).
+     40 is only a cap: data-table-limit on the table drops the rows that don't fit the screen. */
+  renderDepartures(40, 'lg:label--large');
 </script>

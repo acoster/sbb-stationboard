@@ -58,14 +58,14 @@ custom_fields:
   description: "(no changes)"
   help_text: Turn on to only show connections without changes.
 - keyname: target_hidewords
-  field_type: text
+  field_type: string
   placeholder: Zürich, Bern
   name: Hide words in station names
   description: "(e.g. Bahnhof, Zürich, ZOB, City)"
   help_text: Words to remove from the station names in the table. (Comma-separated)
   optional: true
 - keyname: target_abbreviations
-  field_type: text
+  field_type: string
   placeholder: Bahnhof=Bhf., Zürich=ZH
   name: Abbreviate words in station names
   description: "(e.g. Basel=BS, Stauffacher=Stauff., Barfüsserplatz=Barfi)"

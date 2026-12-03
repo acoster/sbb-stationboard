@@ -188,10 +188,11 @@
   }
 
   /* -------- Main Rendering Function -------- */
-  // labelSize is an optional Framework label size ('small', 'large', ...); omit it for the default size
-  function renderDepartures(maxRows, labelSize) {
+  // maxRows caps the rows rendered; the table's data-table-limit then hides the ones that don't fit.
+  // labelClasses are optional extra Framework classes for every label, e.g. 'lg:label--large'.
+  function renderDepartures(maxRows, labelClasses) {
     const tbody = document.getElementById('departures-body');
-    const label = labelSize ? `label label--${labelSize}` : 'label';
+    const label = labelClasses ? `label ${labelClasses}` : 'label';
     const message = text =>
       `<tr><td colspan="6"><span class="${label}">${esc(text)}</span></td></tr>`;
 
@@ -269,20 +270,13 @@
     white-space: nowrap;
   }
 
-  /* Board layout */
-  .sb-board { display: flex; flex-direction: column; height: 100%; width: 100%; }
-  .sb-body { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; }
-  .sb-table-wrap { width: 100%; padding-left: 8px; padding-right: 8px; box-sizing: border-box; }
-  .sb-table { width: 100%; margin: 0; table-layout: fixed; }
+  /* Table rows */
+  /* Fixed layout so the column widths apply and long routes are cut with an ellipsis */
+  .sb-table { table-layout: fixed; }
   .sb-row { line-height: 1.15; }
   .sb-icon { height: 25px; vertical-align: middle; }
   .sb-bold { font-weight: bold; }
   .sb-ellipsis { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  /* Title bar */
-  .sb-title-bar { margin-top: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; }
-  .sb-title-left { display: flex; align-items: center; }
-  .sb-instance { margin-left: auto; }
 
   /* Tabular numbers for times */
   .time {

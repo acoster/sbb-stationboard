@@ -32,21 +32,22 @@ Plugin files live in `src/` (the layout trmnlp expects). Paths below are relativ
 - Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
 - Text processing utilities (cleanTarget, formatLineNumber)
 - collectConnections() - merges, de-duplicates and sorts connections from all routes
-- Main rendering function (renderDepartures) - parameterized for maxRows and an optional Framework label size
-- Common CSS: `sb-*` classes for the board layout, title bar, rows and icons; sr-only, time, table base styles, column alignment
+- Main rendering function (renderDepartures) - parameterized for a row cap and optional extra label classes
+- Common CSS: a few `sb-*` classes for the table, rows and icons; sr-only, time, column alignment. Page layout and the title bar come from the Framework, not custom CSS
 
 **Layout Templates** (*.liquid files)
-- `full.liquid` - Full screen layout (12 connections)
-- `half_horizontal.liquid` - Half screen horizontal layout (5 connections)
-- `half_vertical.liquid` - Half screen vertical layout (12 connections)
-- `quadrant.liquid` - Quarter screen layout (5 connections)
+- `full.liquid` - Full screen layout
+- `half_horizontal.liquid` - Half screen horizontal layout
+- `half_vertical.liquid` - Half screen vertical layout
+- `quadrant.liquid` - Quarter screen layout
 
 ### Template Structure
 
 Each layout file contains:
 
 1. **HTML structure**
-   - Flexbox layout with table for connections
+   - `<div class="layout layout--col layout--top">` with the table (`h--full`, `data-table-limit="true"`), then the `title_bar` after it (not inside a custom wrapper)
+   - The Framework drops rows that don't fit the screen and adds an "And N more" line, so the row count adapts to OG and X
    - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast)
    - Title bar with "Live connections" (full and half horizontal only), `{{ board_title }}` and timestamp
    - Accessibility features (screen reader support with .sr-only)
@@ -56,7 +57,7 @@ Each layout file contains:
    - CSS variable --gap-45 (spacing between columns)
 
 3. **Layout-specific JavaScript**
-   - Only the `renderDepartures(maxRows)` call; settings and data come from `shared.liquid`
+   - Only the `renderDepartures(40, …)` call (40 is a cap, not the visible count); settings and data come from `shared.liquid`
 
 ### Data Flow
 
@@ -87,8 +88,8 @@ Each layout file contains:
 - Swiss timezone (Europe/Zurich) for all time rendering
 
 **Layout Variants**
-- **full.liquid**, **half_horizontal.liquid**: default text size
-- **half_vertical.liquid**, **quadrant.liquid**: `title--small` headers, tighter columns
+- **full.liquid**, **half_horizontal.liquid**: default size on OG; `lg:title--large` headers and `lg:label--large` rows on X
+- **half_vertical.liquid**, **quadrant.liquid**: `title--small` headers (`lg:title--base` on X), tighter columns
 
 ## Configuration Reference
 
@@ -125,7 +126,7 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
    - Changes automatically apply to all 4 layouts
 
 2. **For layout-specific changes**: Edit the specific layout file
-   - HTML structure, column widths, maxRows
+   - HTML structure, column widths, label classes
    - Only affects that particular layout variant
 
 3. Preview locally with `trmnlp serve` (sample settings in `.trmnlp.yml`) and run `trmnlp lint`; trmnlp needs Ruby 4.0+ or Docker
@@ -141,7 +142,7 @@ When modifying the JavaScript:
 - Helper functions: `isBlank()`, `parseCsv()`, `esc()`, `toInt()`, `parseDate()`
 - Category mapping: `mapCategoryToGroup()` converts types to groups
 - Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs via `iconImg()`
-- Main rendering: `renderDepartures(maxRows, labelSize?)` - called from each layout; `labelSize` must be a real Framework size (`small`, `large`, ...) or omitted
+- Main rendering: `renderDepartures(maxRows, labelClasses?)` - called from each layout; `labelClasses` are extra Framework classes added to every row label (e.g. `'lg:label--large'`)
 
 ### Layout Adjustments
 
@@ -149,18 +150,19 @@ Column widths are defined in CSS variables:
 - Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
 - Quadrant: `col-linie: 27%`, `col-abfahrt: 14%`, `col-delay: 16%`, `col-arrival: 14%`
 
-Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...). Classes such as `label--big` don't exist and fail `trmnlp lint`.
+Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...), with `lg:` variants for TRMNL X (https://trmnl.com/framework/docs/3.4/element_sizes). Classes such as `label--big` don't exist and fail `trmnlp lint`.
 
 Styling rules for `trmnlp lint`:
 - At most 6 inline CSS properties across all markup: put styles in `sb-*` classes in `shared.liquid` (or the layout's `<style>` block), not `style="…"`
+- Don't redo Framework layout in custom CSS (flex wrappers, title bar positioning, page padding); use `layout`, `title_bar` and the table classes
 - Yes/no settings must be `field_type: boolean`, not selects
 - `image_links_reachable` is ignored in `.trmnlp.yml`, because icon URLs are built at render time
 
 ### Common Tasks
 
-**Change max displayed connections:**
-- Edit the `renderDepartures()` call in the specific layout file
-- Example: Change `renderDepartures(12)` to `renderDepartures(15)`
+**Change how many connections are shown:**
+- The visible count follows the screen: the table's `data-table-limit="true"` hides rows that don't fit
+- `renderDepartures(40, …)` only caps how many rows are rendered; the API returns at most `limit` (12) connections per route, so a single route can't show more than 12
 
 **Add new transport icon:**
 - Edit `shared.liquid`:
@@ -233,7 +235,7 @@ Styling rules for `trmnlp lint`:
 **Refactored (Current State):**
 - Common code extracted to `shared.liquid` (helper functions, icon mapping, rendering logic, common CSS)
 - TRMNL automatically prepends `shared.liquid` to each layout file (no manual include needed)
-- Each layout calls `renderDepartures(maxRows)` with its row count
+- Each layout calls `renderDepartures(40, …)`; the Framework's table limit decides how many rows fit
 - Eliminates ~200+ lines of duplicate code per file
 - Single source of truth for business logic - changes apply to all layouts
 
