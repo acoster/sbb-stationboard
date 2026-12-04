@@ -25,7 +25,7 @@ RSpec.describe 'Swiss transit connections' do
   def visible_rows(screen) = screen.all('tr.sb-row').first(visible_row_count(screen))
   def visible_row_count(screen) = screen.evaluate("[...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent).length")
   def shown?(screen, selector) = screen.evaluate("[...document.querySelectorAll('#{selector}')].some(e => e.offsetParent)")
-  def cell_text(row, selector) = row.find(selector).text.strip
+  def cell_text(row, selector) = row.find(selector).text.tr("\u00a0", " ").strip
 
   describe 'connections' do
     it 'lists the route in departure order with departure and arrival times' do
@@ -116,7 +116,7 @@ RSpec.describe 'Swiss transit connections' do
         page = draw(view:, **screen, 'route_1_to' => '8503110')
         clipped = page.evaluate(<<~JS)
           [...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent)
-            .flatMap(r => [...r.querySelectorAll('.col-lineno .sb-clip, .col-platform .sb-clip')])
+            .flatMap(r => [...r.querySelectorAll('.col-lineno .sb-clip, .col-platform .sb-fit')])
             .filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)
         JS
         expect(clipped).to be_empty
