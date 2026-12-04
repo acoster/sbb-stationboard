@@ -25,7 +25,8 @@ RSpec.describe 'Swiss transit connections' do
   def visible_rows(screen) = screen.all('tr.sb-row').first(visible_row_count(screen))
   def visible_row_count(screen) = screen.evaluate("[...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent).length")
   def shown?(screen, selector) = screen.evaluate("[...document.querySelectorAll('#{selector}')].some(e => e.offsetParent)")
-  def cell_text(row, selector) = row.find(selector).text.strip
+  # The delay keeps its space with a no-break space (a plain one is dropped inside the label)
+  def cell_text(row, selector) = row.find(selector).text.tr("\u00a0", " ").strip
 
   describe 'connections' do
     it 'lists the route in departure order with departure and arrival times' do

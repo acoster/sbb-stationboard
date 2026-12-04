@@ -243,7 +243,7 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : '<span class="sb-unit"> min</span>'}</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : '<span class="sb-unit">&nbsp;min</span>'}</span>`;
       }
 
       // A changed platform is shown inverted, like a delay
