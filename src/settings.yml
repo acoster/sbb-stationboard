@@ -17,6 +17,7 @@ custom_fields:
   field_type: author_bio
   description: Shows the next live connections for up to three of your own routes on Swiss public transport (train, tram, bus, ship, cableway), merged into one list with departure and arrival times, delays and the number of changes. Data from transport.opendata.ch. Originally created by David M., a public transport enthusiast, as a station departure board; updated by Jens-Christian Fischer to use polling, later reworked into a route-based board.
   github_url: https://github.com/acoster/sbb-stationboard
+  category: travel
 - keyname: board_title
   field_type: string
   name: Title
