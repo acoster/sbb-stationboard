@@ -8,8 +8,8 @@ custom_fields:
   board_title: Connections
   route_1_from: "8503000" # Zürich HB
   route_1_to: "8500010"   # Basel SBB
-  route_2_from: ""
-  route_2_to: ""
+  route_2_from: "8503000"
+  route_2_to: "8503110"
   route_3_from: ""
   route_3_to: ""
   direct: false
