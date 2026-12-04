@@ -243,14 +243,14 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : '<span class="sb-unit"> min</span>'}</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : '<span class="sb-unit">&nbsp;min</span>'}</span>`;
       }
 
       // A changed platform is shown inverted, like a delay
       const platformChanged = c.newPlatform && c.newPlatform !== c.platform;
       const platform = platformChanged ? c.newPlatform : c.platform;
       const platformHtml = platform
-        ? `<span class="${label}${platformChanged ? ' label--inverted sb-bold' : ''} sb-clip">${esc(platform)}</span>`
+        ? `<span class="${label}${platformChanged ? ' label--inverted sb-bold' : ''} sb-fit">${esc(platform)}</span>`
         : '';
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
@@ -286,6 +286,8 @@
   .sb-bold { font-weight: bold; }
   .sb-ellipsis { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sb-clip { display: block; overflow: hidden; white-space: nowrap; }
+  /* Like sb-clip, but as wide as its text, so an inverted label hugs it (a changed platform) */
+  .sb-fit { display: inline-block; max-width: 100%; overflow: hidden; white-space: nowrap; vertical-align: middle; }
 
   /* Tabular numbers for times */
   .time {
