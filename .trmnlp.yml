@@ -13,10 +13,3 @@ custom_fields:
   route_3_from: ""
   route_3_to: ""
   direct: false
-  color: false
-
-# The icon URLs in shared.liquid are built at render time (icons8 style, color and
-# name are filled in by JavaScript), so the literal template URL the linter sees
-# cannot resolve.
-ignored_lint_rules:
-  - image_links_reachable

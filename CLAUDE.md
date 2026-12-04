@@ -29,11 +29,11 @@ Plugin files live in `src/` (the layout trmnlp expects). Paths below are relativ
 - Liquid: reads all custom fields; assigns `board_title` for the layouts
 - `CONFIG` object (settings, via Liquid `json` filter) and `ROUTE_RESPONSES` (`IDX_0`..`IDX_2`)
 - JavaScript helper functions (isBlank, parseCsv, esc, toInt, parseDate)
-- Icon and category mapping functions (mapCategoryToGroup, getLineSymbol, getCablewayIconHtml)
+- Pictograms and category mapping (`PICTOGRAMS`, `pictogramFor`, `getLineSymbol`)
 - Text processing utilities (cleanTarget, formatLineNumber)
 - collectConnections() - merges, de-duplicates and sorts connections from all routes
 - Main rendering function (renderDepartures) - parameterized for a row cap and optional extra label classes
-- Common CSS: a few `sb-*` classes for the table, rows and icons (`image--adaptive` so they invert in dark mode); time, column alignment. Page layout and the title bar come from the Framework, not custom CSS
+- Common CSS: a few `sb-*` classes for the table, rows and pictograms; time, column alignment. Page layout and the title bar come from the Framework, not custom CSS
 
 **Layout Templates** (*.liquid files)
 - `full.liquid` - Full screen layout
@@ -82,8 +82,7 @@ Each layout file contains:
 - Abbreviate station words (e.g., "Bahnhof=Bhf.")
 - Line: the category and line (IC1, IR37, bus 32); only the category when the journey has no line (TGV, TER, EC), see `formatLineNumber()`
 - Platform of the first leg, the expected one inverted when it has changed; empty at most bus and tram stops
-- Configurable cableway icon (Gondola vs Funicular)
-- Color mode: blue transport icons
+- Swiss public transport pictograms from SBB, chosen from the API category (see Add a transport pictogram)
 
 **Time Handling**
 - Minimum departure offset: hide connections whose expected departure is less than N minutes away
@@ -117,8 +116,6 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 - `minDepartureOffset` - minutes
 - `target_hidewords` (comma-separated) - words to remove from station names; won't remove if part of an "X Y Bahnhof" pattern
 - `target_abbreviations` (comma-separated `FullWord=Abbr` pairs)
-- `cableway_icon` (select, `Gondola` / `Funicular`; the older `Zahnradbahn` value is still recognised)
-- `color` (boolean) - blue icons (`ICON_COLOR`, icons8 URL color segment)
 
 ## Development Workflow
 
@@ -147,7 +144,7 @@ When modifying the JavaScript:
 - Settings: read them from `CONFIG`; add new fields to the `CONFIG` object in `shared.liquid`
 - Helper functions: `isBlank()`, `parseCsv()`, `esc()`, `toInt()`, `parseDate()`
 - Category mapping: `mapCategoryToGroup()` converts types to groups
-- Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs via `iconImg()`
+- Pictograms: `getLineSymbol()` draws the SBB pictogram that `pictogramFor()` picks for the category
 - Main rendering: `renderDepartures(maxRows, labelClasses?, options?)` - called from each layout; `labelClasses` are extra Framework classes added to every row label (e.g. `'lg:label--large'`); `options.shortDelay` shows delays as `+3` instead of `+3 min` (half vertical and quadrant); OG portrait always shows `+3` (the ` min` is an `sb-unit` span hidden there)
 
 ### Layout Adjustments
@@ -164,7 +161,6 @@ Styling rules for `trmnlp lint`:
 - At most 6 inline CSS properties across all markup: put styles in `sb-*` classes in `shared.liquid` (or the layout's `<style>` block), not `style="…"`
 - Don't redo Framework layout in custom CSS (flex wrappers, title bar positioning, page padding); use `layout`, `title_bar` and the table classes
 - Yes/no settings must be `field_type: boolean`, not selects
-- `image_links_reachable` is ignored in `.trmnlp.yml`, because icon URLs are built at render time
 
 ### Common Tasks
 
@@ -172,12 +168,11 @@ Styling rules for `trmnlp lint`:
 - The visible count follows the screen: the table's `data-table-limit="true"` hides rows that don't fit
 - `renderDepartures(40, …)` only caps how many rows are rendered; the API returns at most `limit` (16, the API maximum) connections per route, so a single route can't show more than 16. `page` doesn't help: the API cuts every page out of the first 16 connections after the requested time
 
-**Add new transport icon:**
-- Edit `shared.liquid`:
-  - Add category mapping in `mapCategoryToGroup()`
-  - Add the icon in `getLineSymbol()` using `iconImg(style, name)`
-  - Use icons8.com for consistency
-- Changes apply to all layouts automatically
+**Add a transport pictogram:**
+- Use SBB's public transport pictograms (https://digital.sbb.ch/en/foundation/assets/pictos/, files at `https://icons.app.sbb.ch/picto/<name>.svg`, the `-right` variants)
+- Paste the SVG unchanged into `PICTOGRAMS` in `shared.liquid` and add the API categories to `CATEGORY_PICTOGRAMS` (or `TRAIN_CATEGORIES`)
+- Their rights of use (https://digital.sbb.ch/en/foundation/brand/copyrights/) allow public transport projects in Switzerland but no changes and no commercial use: don't recolour them, don't add `image--adaptive` (it inverts them in dark mode), and don't use SBB's UI icons or logo, which are reserved for SBB
+- API categories: trains (IC, IR, S, RE, …), T tram, B bus, M metro, BAT ship, FUN funicular, CC cog railway, PB aerial cableway, GB gondola, SL chair lift; anything else gets the bus
 
 **Modify time format:**
 - Edit `shared.liquid`:
@@ -231,14 +226,14 @@ Styling rules for `trmnlp lint`:
 
 - `name` (max 50 chars), `description` (max 35 chars) and `recipe_overview` (min 100 words) are top-level keys in `settings.yml`
 - Contact for users: `github_url` in the `author_bio` field (trmnlp's `author_contact_method` check also accepts `email_address` or `learn_more_url`)
-- No operator branding: the plugin does not use the SBB name or logo and states it is not affiliated with any operator
+- No operator branding: the plugin does not use the SBB name or logo and states it is not affiliated with any operator. The public transport pictograms are not branding: SBB publishes them for any public transport project in Switzerland
 
 ## Notes
 
 - No package.json, no build process; deployment uses trmnlp (`gem install trmnl_preview`)
 - All code runs in TRMNL's sandboxed environment
 - Liquid variables are server-side rendered, JavaScript is client-side
-- Image assets use base64 data URIs or external icons8.com URLs
+- Pictograms are SVGs embedded in `shared.liquid` and drawn as data URIs; there are no external images
 - All user-facing text is in English; station names stay as the API returns them
 
 ## Architecture Changes

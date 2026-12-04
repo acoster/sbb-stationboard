@@ -43,6 +43,12 @@ RSpec.describe 'Swiss transit connections' do
       expect(visible_rows(screen).map { cell_text(it, '.col-lineno') }).to eq(%w[TGV TER TGV EC IC61])
     end
 
+    it 'shows the Swiss public transport pictogram for each kind of vehicle' do
+      screen = draw('route_1_from' => '8505000', 'route_1_to' => '8508456')
+      shown = visible_rows(screen).map { it.find('.col-sym img')['data-pictogram'] }
+      expect(shown).to eq(Connections::MODES.values)
+    end
+
     it 'shows the platform, inverted when it has changed, and none at stops without one' do
       rows = visible_rows(draw)
       expect(rows.first(4).map { cell_text(it, '.col-platform') }).to eq(['', '43/44', '14', '7CD'])
