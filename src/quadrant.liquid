@@ -4,7 +4,7 @@
     <table class="table table--condensed table--compact sb-table" data-table-limit="true" data-table-overflow-counter="false">
       <thead>
         <tr>
-          <!-- Column 1: Transport type – no heading -->
+          <!-- Column 1: Transport type – hidden, no heading -->
           <th class="col-sym"></th>
           <!-- Column 2: Line – no heading -->
           <th class="col-lineno"></th>
@@ -14,13 +14,15 @@
           <th class="col-abfahrt"><span class="title title--small lg:title--base"><span class="sb-long">Departs</span><span class="sb-short">Dep.</span></span></th>
           <!-- Column 5: Delay – no heading -->
           <th class="col-delay"></th>
-          <!-- Column 6: Arrives – visible, right-aligned -->
+          <!-- Column 6: Platform -->
+          <th class="col-platform"><span class="title title--small lg:title--base">Pl.</span></th>
+          <!-- Column 7: Arrives – visible, right-aligned -->
           <th class="col-arrival"><span class="title title--small lg:title--base"><span class="sb-long">Arrives</span><span class="sb-short">Arr.</span></span></th>
         </tr>
       </thead>
       <tbody id="departures-body">
         <tr>
-          <td colspan="6"><span class="label label--small">Loading…</span></td>
+          <td colspan="7"><span class="label label--small">Loading…</span></td>
         </tr>
       </tbody>
     </table>
@@ -36,24 +38,31 @@
 <style>
   :root { --gap-45: 10px; } /* small gap between Departs (4) and Delay (5) */
 
-  /* Column widths for quadrant layout */
-  .col-sym    { width:6%;   text-align:left; }
-  .col-lineno { width:16%;   text-align:left; }
-  .col-linie  { width:23%;  text-align:left; }
-  .col-abfahrt{ width:14%;  text-align:right; padding-right:0 !important; white-space:nowrap; }
-  .col-delay  { width:12%;  text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
-  .col-arrival{ width:14%;  text-align:right; padding-right:2px !important; white-space:nowrap; }
-  /* Portrait (about 205px wide on OG, 390px on X): drop the icon column (the line number names the line),
-     shorten the headers and give the route the space */
-  .screen--portrait .col-sym     { display: none; }
-  .screen--portrait .col-lineno  { width: 24%; padding-right: 5px; }
-  .screen--portrait .col-linie   { width: 30%; padding-right: 4px; }
-  .screen--portrait .col-abfahrt { width: 17%; }
-  .screen--portrait .col-delay   { width: 12%; padding-left: 2px; }
-  .screen--portrait .col-arrival { width: 17%; }
-  /* X portrait has room for S19093 in 20%, which leaves the route its full width */
-  .screen--lg.screen--portrait .col-lineno { width: 20%; }
-  .screen--lg.screen--portrait .col-linie  { width: 34%; }
+  /* Column widths for quadrant layout. No icon column: the line number names the line, and the route and
+     the platform need the space */
+  .col-sym      { display: none; }
+  .col-lineno   { width: 16%; text-align: left; padding-right: 5px; }
+  .col-linie    { width: 26%; text-align: left; padding-right: 4px; }
+  .col-abfahrt  { width: 17%; text-align: right; padding-right: 0 !important; white-space: nowrap; }
+  .col-delay    { width: 11%; text-align: right; white-space: nowrap; padding-left: var(--gap-45); }
+  .col-platform { width: 15%; }
+  .col-arrival  { width: 15%; text-align: right; padding-right: 2px !important; white-space: nowrap; }
+  /* Portrait (about 205px wide on OG, 355px on X): short headers (Dep./Arr.) */
+  .screen--portrait .sb-short { display: inline; }
+  .screen--portrait .sb-long  { display: none; }
+  .screen--portrait .col-lineno   { width: 19%; }
+  .screen--portrait .col-linie    { width: 30%; }
+  .screen--portrait .col-abfahrt  { width: 13%; }
+  .screen--portrait .col-delay    { width: 9%; padding-left: 2px; }
+  .screen--portrait .col-platform { width: 15%; }
+  .screen--portrait .col-arrival  { width: 14%; }
+  /* OG portrait has no room for the platform: 43/44 would take a fifth of the width */
+  .screen--portrait:not(.screen--lg) .col-platform { display: none; }
+  .screen--portrait:not(.screen--lg) .col-lineno   { width: 24%; }
+  .screen--portrait:not(.screen--lg) .col-linie    { width: 30%; }
+  .screen--portrait:not(.screen--lg) .col-abfahrt  { width: 17%; }
+  .screen--portrait:not(.screen--lg) .col-delay    { width: 12%; }
+  .screen--portrait:not(.screen--lg) .col-arrival  { width: 17%; }
 </style>
 
 <script>

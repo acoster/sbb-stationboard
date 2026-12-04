@@ -49,7 +49,7 @@ Each layout file contains:
    - `<div class="layout layout--col layout--top">` with the table (`data-table-limit="true"`, `data-table-overflow-counter="false"`) inside a plain `<div class="h--full">`, then the `title_bar` after it (not inside a custom wrapper)
    - The `h--full` wrapper matters: the table limit budgets the height of the table's parent, and `.layout` has 10px padding in the half and quadrant views, so without it the last row ran under the title bar. The table itself has no `h--full`, so with few connections the rows keep their height instead of stretching
    - The Framework drops rows that don't fit the screen, so the row count adapts to OG and X; the "And N more" line is turned off (it would cost a row)
-   - Transport type icon column, line number, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, arrival time ("Arrives", expected when forecast)
+   - Transport type icon column (full and half horizontal only), line, route ("Route": destination, with origin when routes differ), departure time ("Departs"), delay, departure platform ("Pl.", inverted when changed), arrival time ("Arrives", expected when forecast)
    - Title bar with "Live connections" (full and half horizontal only), `{{ board_title }}` and timestamp
    - No screen-reader markup: TRMNL sends a PNG to the display, so hidden text is never read
 
@@ -80,6 +80,8 @@ Each layout file contains:
 **Display Customization**
 - Hide words in station names (e.g., remove "Zürich" or "Bahnhof")
 - Abbreviate station words (e.g., "Bahnhof=Bhf.")
+- Line: the category and line (IC1, IR37, bus 32); only the category when the journey has no line (TGV, TER, EC), see `formatLineNumber()`
+- Platform of the first leg, the expected one inverted when it has changed; empty at most bus and tram stops
 - Configurable cableway icon (Gondola vs Funicular)
 - Color mode: blue transport icons
 
@@ -146,15 +148,15 @@ When modifying the JavaScript:
 - Helper functions: `isBlank()`, `parseCsv()`, `esc()`, `toInt()`, `parseDate()`
 - Category mapping: `mapCategoryToGroup()` converts types to groups
 - Icon rendering: `getLineSymbol()` maps categories to icons8.com URLs via `iconImg()`
-- Main rendering: `renderDepartures(maxRows, labelClasses?, options?)` - called from each layout; `labelClasses` are extra Framework classes added to every row label (e.g. `'lg:label--large'`); `options.shortDelay` shows delays as `+3` instead of `+3 min` (half vertical and quadrant, where the delay column is narrow on OG)
+- Main rendering: `renderDepartures(maxRows, labelClasses?, options?)` - called from each layout; `labelClasses` are extra Framework classes added to every row label (e.g. `'lg:label--large'`); `options.shortDelay` shows delays as `+3` instead of `+3 min` (half vertical and quadrant); OG portrait always shows `+3` (the ` min` is an `sb-unit` span hidden there)
 
 ### Layout Adjustments
 
 Column widths are defined in CSS variables:
-- Full screen: `col-linie: 39%`, `col-abfahrt: 15%`, `col-delay: 16%`, `col-arrival: 15%`
-- Half vertical and quadrant: `col-sym: 6%`, `col-lineno: 16%`, `col-linie: 23%`, `col-abfahrt: 14%`, `col-delay: 12%`, `col-arrival: 14%`
-- Portrait: full and half horizontal narrow the delay gap on OG (`.screen--portrait:not(.screen--lg)`, ~450px wide) and widen the line column to 15% on X (`.screen--lg.screen--portrait`). Half vertical and quadrant hide the icon column and give the line column 24% in portrait on both devices (`.screen--portrait`); on OG (~205px wide) they also switch the headers to `Dep.`/`Arr.` (`sb-long`/`sb-short` spans) and use `portrait:label--small` rows
-- Line columns must fit six-character line numbers such as the night trains' "S19093"; a spec checks every view and screen
+- Full screen: `col-linie: 33%`, `col-abfahrt: 15%`, `col-delay: 13%`, `col-platform: 9%`, `col-arrival: 15%`
+- Half vertical and quadrant: no icon column (`col-sym` hidden), `col-lineno: 16%`, `col-linie: 26%`, `col-abfahrt: 17%`, `col-delay: 11%`, `col-platform: 15%`, `col-arrival: 15%`
+- Portrait: full and half horizontal switch to `Dep.`/`Arr.` headers (`sb-long`/`sb-short` spans) and `+3` delays on OG (`.screen--portrait:not(.screen--lg)`, ~460px wide) and widen the line and platform columns on X (`.screen--lg.screen--portrait`). Half vertical and quadrant use `Dep.`/`Arr.` in portrait on both devices (`.screen--portrait`); on OG (~205px wide) they also drop the platform column and use `portrait:label--small` rows
+- Line and platform columns must fit six-character line numbers such as the night trains' "S19093" and platforms such as "43/44" (also inverted when changed); a spec checks every view and screen
 
 Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...), with `lg:` variants for TRMNL X (https://trmnl.com/framework/docs/3.4/element_sizes). Classes such as `label--big` don't exist and fail `trmnlp lint`.
 
@@ -204,7 +206,8 @@ Styling rules for `trmnlp lint`:
       {
         from: {
           departure: "2025-11-28T10:30:00+0100",       // scheduled
-          prognosis: { departure: "2025-11-28T10:33:00+0100" },  // expected (may be null)
+          platform: "7",                                // scheduled (null at most bus/tram stops)
+          prognosis: { departure: "2025-11-28T10:33:00+0100", platform: null },  // expected (may be null)
           station: { name: "Zürich HB" }
         },
         to: {
@@ -214,7 +217,9 @@ Styling rules for `trmnlp lint`:
         },
         transfers: 0,
         sections: [
-          { journey: { category: "S", number: "12" } }, // null journey = walking section
+          { journey: { category: "IC", number: "1", name: "000704" } }, // number = line, name = train number
+          { journey: { category: "TGV", number: "009218", name: "009218" } }, // no line: number repeats name
+          // null journey = walking section
           ...
         ]
       }

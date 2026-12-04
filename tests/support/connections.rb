@@ -13,31 +13,39 @@ module Connections
 
   def iso(time) = time&.strftime('%Y-%m-%dT%H:%M:%S%z')
 
-  # One connection. legs are [category, number] pairs; changes = legs - 1 unless given.
-  def connection(from:, to:, departs:, arrives:, legs:, delay: 0, transfers: legs.size - 1)
+  # One connection. legs are [category, number, name] triples, name being the train number (the API
+  # repeats it as number when the journey has no line); changes = legs - 1 unless given. new_platform is
+  # the expected platform when it has changed.
+  def connection(from:, to:, departs:, arrives:, legs:, delay: 0, transfers: legs.size - 1, platform: nil,
+                 new_platform: nil)
     departure = time(departs)
     {
       from: {
         departure: iso(departure),
-        prognosis: { departure: delay.zero? ? nil : iso(departure + (delay * 60)) },
+        platform:,
+        prognosis: { departure: delay.zero? ? nil : iso(departure + (delay * 60)), platform: new_platform },
         station: { name: from }
       },
       to: { arrival: iso(time(arrives)), prognosis: { arrival: nil }, station: { name: to } },
       transfers:,
-      sections: legs.map { |category, number| { journey: { category:, number: } } }
+      sections: legs.map { |category, number, name| { journey: { category:, number:, name: } } }
     }
   end
 
   # Sixteen connections (the API's maximum) from Zürich HB to Basel SBB, one every 15 minutes from 21:59:
-  # a bus whose number comes with leading zeros, a 3-minute delay, and connections with one and two changes.
+  # a bus without a platform, a 3-minute delay, a changed platform (13 to 14), and connections with one and
+  # two changes.
   def zurich_to_basel
-    legs = [[['B', '000402']], [%w[IR 37]], [%w[IC 1], %w[S 3]], [%w[IR 36]], [%w[RE 37], %w[S 1], %w[IR 16]]]
+    legs = [[%w[B 32 000103]], [%w[IR 37 002252]], [%w[IC 1 000704], %w[S 3 018317]], [%w[IR 36 001956]],
+            [%w[RE 37 004112], %w[S 1 015117], %w[IR 16 002158]]]
+    platforms = [nil, '43/44', '13', '7CD', '31']
     first = time('2026-12-03 21:59')
     connections = 16.times.map do |i|
       departs = first + (i * 15 * 60)
       leg = legs[i % legs.size]
       connection(from: 'Zürich HB', to: 'Basel SBB', departs: departs.strftime('%Y-%m-%d %H:%M'),
-                 arrives: (departs + (53 * 60)).strftime('%Y-%m-%d %H:%M'), legs: leg, delay: i == 1 ? 3 : 0)
+                 arrives: (departs + (53 * 60)).strftime('%Y-%m-%d %H:%M'), legs: leg, delay: i == 1 ? 3 : 0,
+                 platform: platforms[i % platforms.size], new_platform: i == 2 ? '14' : nil)
     end
     { connections: }
   end
@@ -53,24 +61,26 @@ module Connections
   end
 
   # Night trains from Zürich HB, whose six-character line numbers (S19093) are the longest in the data.
+  # They come without a train number, so the number is shown as the line.
   def night_trains
     { connections: [
       connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:24', arrives: '2026-12-03 23:08',
-                 legs: [%w[S 19093]]),
+                 legs: [%w[S 19093]], platform: '43/44'),
       connection(from: 'Zürich HB', to: 'Jona', departs: '2026-12-03 22:24', arrives: '2026-12-03 23:04',
-                 legs: [%w[S 19093]]),
+                 legs: [%w[S 19093]], platform: '43/44', new_platform: '41/42'),
       connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:39', arrives: '2026-12-03 23:22',
-                 legs: [%w[S 16]])
+                 legs: [%w[S 16]], platform: '7CD')
     ] }
   end
 
-  # Long-distance trains from Basel SBB, with numbers as the API sends them: padded with zeros ("009218"),
-  # with a letter after the digits ("071B"), or with the category written in front ("ICE 0073").
+  # Trains from Basel SBB with numbers as the API sends them: the train number repeated as number when
+  # there is no line (TGV and TER "009218"), an SNCF code ("071B"), and a line (IC "61").
   def basel_to_paris
-    legs = [['TGV', '009218'], ['EC', '000013'], ['ICE', '000073'], ['ICE', 'ICE 0073'], ['TGV', '071B']]
+    legs = [%w[TGV 009218 009218], %w[TER 096104 096104], %w[TGV 071B 005521], %w[EC 000013 000013],
+            %w[IC 61 000607]]
     { connections: legs.each_with_index.map do |leg, i|
       connection(from: 'Basel SBB', to: 'Paris Gare de Lyon', departs: "2026-12-03 22:#{10 + (i * 10)}",
-                 arrives: '2026-12-04 01:30', legs: [leg])
+                 arrives: '2026-12-04 01:30', legs: [leg], platform: '33')
     end }
   end
 
