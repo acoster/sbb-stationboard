@@ -46,6 +46,7 @@
   .col-abfahrt  { width: 17%; text-align: right; padding-right: 0 !important; white-space: nowrap; }
   .col-delay    { width: 11%; text-align: right; white-space: nowrap; padding-left: var(--gap-45); }
   .col-platform { width: 15%; }
+  .sb-badge     { height: 17px; } /* OG; X keeps 20px from shared.liquid */
   .col-arrival  { width: 15%; text-align: right; padding-right: 2px !important; white-space: nowrap; }
   /* Portrait (about 205px wide on OG, 355px on X): short headers (Dep./Arr.) */
   .screen--portrait .sb-short { display: inline; }
@@ -57,6 +58,7 @@
   .screen--portrait .col-platform { width: 15%; }
   .screen--portrait .col-arrival  { width: 14%; }
   /* OG portrait has no room for the platform: 43/44 would take a fifth of the width */
+  .screen--portrait:not(.screen--lg) .sb-badge     { height: 14px; }
   .screen--portrait:not(.screen--lg) .col-platform { display: none; }
   .screen--portrait:not(.screen--lg) .col-lineno   { width: 24%; }
   .screen--portrait:not(.screen--lg) .col-linie    { width: 30%; }

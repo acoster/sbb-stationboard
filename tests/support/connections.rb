@@ -60,16 +60,18 @@ module Connections
     ] }
   end
 
-  # Night trains from Zürich HB, whose six-character line numbers (S19093) are the longest in the data.
-  # They come without a train number, so the number is shown as the line.
+  # Late connections from Zürich HB as the API sends them: S-Bahn lines, a night bus whose line has no SBB
+  # badge, and the last S-Bahn, which has no line (number repeats the train number), so it shows as "S".
   def night_trains
     { connections: [
-      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:24', arrives: '2026-12-03 23:08',
-                 legs: [%w[S 19093]], platform: '43/44'),
-      connection(from: 'Zürich HB', to: 'Jona', departs: '2026-12-03 22:24', arrives: '2026-12-03 23:04',
-                 legs: [%w[S 19093]], platform: '43/44', new_platform: '41/42'),
-      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:39', arrives: '2026-12-03 23:22',
-                 legs: [%w[S 16]], platform: '7CD')
+      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:24', arrives: '2026-12-03 22:58',
+                 legs: [%w[S 5 018585]], platform: '43/44'),
+      connection(from: 'Zürich HB', to: 'Jona', departs: '2026-12-03 22:39', arrives: '2026-12-03 23:12',
+                 legs: [%w[S 15 019587]], platform: '43/44', new_platform: '41/42'),
+      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:45', arrives: '2026-12-03 23:40',
+                 legs: [%w[B N12 001234]]),
+      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-04 00:24', arrives: '2026-12-04 00:58',
+                 legs: [%w[S 019093 019093]], platform: '7CD')
     ] }
   end
 

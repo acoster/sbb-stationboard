@@ -80,7 +80,7 @@ Each layout file contains:
 **Display Customization**
 - Hide words in station names (e.g., remove "Zürich" or "Bahnhof")
 - Abbreviate station words (e.g., "Bahnhof=Bhf.")
-- Line: the category and line (IC1, IR37, bus 32); only the category when the journey has no line (TGV, TER, EC), see `formatLineNumber()`
+- Line: the category and line (IC1, IR37, bus 32); only the category when the journey has no line (TGV, TER, EC, the last S-Bahn at night), see `formatLineNumber()`. Trains are drawn with SBB's line badges (see Line badges below), other lines as text
 - Platform of the first leg, the expected one inverted when it has changed; empty at most bus and tram stops
 - Swiss public transport pictograms from SBB, chosen from the API category (see Add a transport pictogram)
 
@@ -153,7 +153,7 @@ Column widths are defined in CSS variables:
 - Full screen: `col-linie: 33%`, `col-abfahrt: 15%`, `col-delay: 13%`, `col-platform: 9%`, `col-arrival: 15%`
 - Half vertical and quadrant: no icon column (`col-sym` hidden), `col-lineno: 16%`, `col-linie: 26%`, `col-abfahrt: 17%`, `col-delay: 11%`, `col-platform: 15%`, `col-arrival: 15%`
 - Portrait: full and half horizontal switch to `Dep.`/`Arr.` headers (`sb-long`/`sb-short` spans) and `+3` delays on OG (`.screen--portrait:not(.screen--lg)`, ~460px wide) and widen the line and platform columns on X (`.screen--lg.screen--portrait`). Half vertical and quadrant use `Dep.`/`Arr.` in portrait on both devices (`.screen--portrait`); on OG (~205px wide) they also drop the platform column and use `portrait:label--small` rows
-- Line and platform columns must fit six-character line numbers such as the night trains' "S19093" and platforms such as "43/44" (also inverted when changed); a spec checks every view and screen
+- Line and platform columns must fit the line badges (59 x 20, drawn 14-20px high) and platforms such as "43/44" (also inverted when changed); a spec checks every view and screen
 
 Text sizes use Framework classes only (`title--small`, `label--small`, `label--large`, ...), with `lg:` variants for TRMNL X (https://trmnl.com/framework/docs/3.4/element_sizes). Classes such as `label--big` don't exist and fail `trmnlp lint`.
 
@@ -161,6 +161,7 @@ Styling rules for `trmnlp lint`:
 - At most 6 inline CSS properties across all markup: put styles in `sb-*` classes in `shared.liquid` (or the layout's `<style>` block), not `style="…"`
 - Don't redo Framework layout in custom CSS (flex wrappers, title bar positioning, page padding); use `layout`, `title_bar` and the table classes
 - Yes/no settings must be `field_type: boolean`, not selects
+- `image_links_reachable` is ignored in `.trmnlp.yml`, because the line badge URLs are built at render time
 
 ### Common Tasks
 
@@ -173,6 +174,11 @@ Styling rules for `trmnlp lint`:
 - Paste the SVG unchanged into `PICTOGRAMS` in `shared.liquid` and add the API categories to `CATEGORY_PICTOGRAMS` (or `TRAIN_CATEGORIES`)
 - Their rights of use (https://digital.sbb.ch/en/foundation/brand/copyrights/) allow public transport projects in Switzerland but no changes and no commercial use: don't recolour them, don't add `image--adaptive` (it inverts them in dark mode), and don't use SBB's UI icons or logo, which are reserved for SBB
 - API categories: trains (IC, IR, S, RE, …), T tram, B bus, M metro, BAT ship, FUN funicular, CC cog railway, PB aerial cableway, GB gondola, SL chair lift; anything else gets the bus
+
+**Line badges:**
+- `lineBadge()` maps a train line to SBB's product badge (`ic-1`, `s-16`, `tgv`; catalogue https://digital.sbb.ch/en/foundation/assets/fpl/), drawn from `https://icons.app.sbb.ch/icons/<name>.svg`. `NUMBERED_BADGES` and `CATEGORY_BADGES` list the badges that exist (lines 1-99 for most categories); anything else, and every bus, tram and metro line, stays text
+- `lineHtml()` writes the badge followed by the hidden text, and the image's `onerror` shows the text if the badge can't be loaded
+- Same rights of use as the pictograms: don't recolour or invert them. The S and RE badges are transparent inside, so `.sb-badge` puts them on white (also in dark mode)
 
 **Modify time format:**
 - Edit `shared.liquid`:
@@ -233,7 +239,7 @@ Styling rules for `trmnlp lint`:
 - No package.json, no build process; deployment uses trmnlp (`gem install trmnl_preview`)
 - All code runs in TRMNL's sandboxed environment
 - Liquid variables are server-side rendered, JavaScript is client-side
-- Pictograms are SVGs embedded in `shared.liquid` and drawn as data URIs; there are no external images
+- Pictograms are SVGs embedded in `shared.liquid` and drawn as data URIs; line badges load from `icons.app.sbb.ch` (too many to embed), with the text as a fallback
 - All user-facing text is in English; station names stay as the API returns them
 
 ## Architecture Changes

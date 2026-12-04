@@ -83,7 +83,7 @@ Station names also work, but they are matched loosely and are passed into the UR
 
 ### What a Row Shows
 
-- Pictogram and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`; only the category, such as `TGV`, for trains without a line). The full and half horizontal views show the pictogram
+- Pictogram and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`; only the category, such as `TGV`, for trains without a line). Trains get the SBB line badge (the white S16 box, the red IC 1), other lines plain text. The full and half horizontal views show the pictogram
 - The route ("Route" column): your destination, prefixed with the origin when routes start at different stations, and with the number of changes if any
 - Scheduled departure, delay, platform (inverted when it has changed), and arrival at your destination (the forecast arrival when the API has one)
 
@@ -167,7 +167,7 @@ Preview locally with `trmnlp serve` (http://localhost:4567; sample routes in `.t
 - **Original Author:** David M. ([Instagram](https://www.instagram.com/david_meury/), [GitHub](https://github.com/notaprogrammer-alt))
 - **Updated by:** Jens-Christian Fischer - Refactored for polling, code optimization
 - **Data Source:** [Swiss OpenData Transport](https://transport.opendata.ch)
-- **Pictograms:** Swiss public transport pictograms from [SBB](https://digital.sbb.ch/en/foundation/assets/pictos/), used under their [rights of use](https://digital.sbb.ch/en/foundation/brand/copyrights/) for public transport projects in Switzerland
+- **Pictograms and line badges:** Swiss public transport pictograms and timetable icons from [SBB](https://digital.sbb.ch/en/foundation/assets/pictos/) ([timetable icons](https://digital.sbb.ch/en/foundation/assets/fpl/)), used under their [rights of use](https://digital.sbb.ch/en/foundation/brand/copyrights/) for public transport projects in Switzerland
 
 ## Resources
 

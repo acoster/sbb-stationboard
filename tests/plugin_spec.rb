@@ -26,6 +26,9 @@ RSpec.describe 'Swiss transit connections' do
   def visible_row_count(screen) = screen.evaluate("[...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent).length")
   def shown?(screen, selector) = screen.evaluate("[...document.querySelectorAll('#{selector}')].some(e => e.offsetParent)")
   def cell_text(row, selector) = row.find(selector).text.tr("\u00a0", " ").strip
+  # The line as written: the badge's alt text, or the text where there is no badge
+  def line_of(row) = row.first('.col-lineno img', minimum: 0)&.[]('alt') || cell_text(row, '.col-lineno')
+  def badge_of(row) = row.first('.col-lineno img', minimum: 0)&.[]('src')&.[](%r{/icons/([\w-]+)\.svg}, 1)
 
   describe 'connections' do
     it 'lists the route in departure order with departure and arrival times' do
@@ -35,12 +38,32 @@ RSpec.describe 'Swiss transit connections' do
     end
 
     it 'shows the line, not the train number' do
-      expect(visible_rows(draw).first(3).map { cell_text(it, '.col-lineno') }).to eq(%w[32 IR37 IC1])
+      expect(visible_rows(draw).first(3).map { line_of(it) }).to eq(%w[32 IR37 IC1])
     end
 
     it 'shows only the category for trains without a line' do
       screen = draw('route_1_from' => '8500010', 'route_1_to' => '8768600')
-      expect(visible_rows(screen).map { cell_text(it, '.col-lineno') }).to eq(%w[TGV TER TGV EC IC61])
+      expect(visible_rows(screen).map { line_of(it) }).to eq(%w[TGV TER TGV EC IC61])
+    end
+
+    it 'draws trains with the SBB line badges and other lines as text' do
+      screen = draw('route_1_from' => '8500010', 'route_1_to' => '8768600')
+      expect(visible_rows(screen).map { badge_of(it) }).to eq(%w[tgv ter tgv ec ic-61])
+      night = visible_rows(draw('route_1_to' => '8503110'))
+      expect(night.map { badge_of(it) }).to eq(['s-5', 's-15', nil, 's'])
+      expect(cell_text(night[2], '.col-lineno')).to eq('N12')
+    end
+
+    it 'falls back to the text when a badge cannot be loaded' do
+      screen = draw
+      shown = screen.evaluate(<<~JS)
+        (() => {
+          document.querySelectorAll('.col-lineno img').forEach(img => img.dispatchEvent(new Event('error')));
+          return [...document.querySelectorAll('tr.sb-row')].slice(0, 3)
+            .map(r => r.querySelector('.col-lineno').innerText.trim());
+        })()
+      JS
+      expect(shown).to eq(%w[32 IR37 IC1])
     end
 
     it 'shows the Swiss public transport pictogram for each kind of vehicle' do
@@ -118,12 +141,20 @@ RSpec.describe 'Swiss transit connections' do
     end
 
     TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.product(TRMNLP::Testing::PUBLISHABLE_RECIPE_SCREENS).each do |view, screen|
-      it "draws six-character line numbers and platforms whole in the #{view} view on #{TRMNLP::Testing.screen_name(screen)}" do
-        page = draw(view:, **screen, 'route_1_to' => '8503110')
+      it "draws line badges, line numbers and platforms whole in the #{view} view on #{TRMNLP::Testing.screen_name(screen)}" do
+        page = draw(view:, **screen, 'route_1_to' => '8503110', 'route_2_from' => '8500010', 'route_2_to' => '8768600')
         clipped = page.evaluate(<<~JS)
-          [...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent)
-            .flatMap(r => [...r.querySelectorAll('.col-lineno .sb-clip, .col-platform .sb-fit')])
-            .filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)
+          (() => {
+            const rows = [...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent);
+            const texts = rows.flatMap(r => [...r.querySelectorAll('.col-lineno .sb-clip, .col-platform .sb-fit')])
+              .filter(s => s.offsetParent && s.scrollWidth > s.clientWidth).map(s => s.textContent);
+            const badges = rows.map(r => r.querySelector('.col-lineno img')).filter(Boolean).filter(img => {
+              const cell = img.closest('td');
+              const right = cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight);
+              return img.getBoundingClientRect().right > right + 0.5;
+            }).map(img => img.alt);
+            return texts.concat(badges);
+          })()
         JS
         expect(clipped).to be_empty
       end
