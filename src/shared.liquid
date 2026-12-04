@@ -149,7 +149,7 @@
     return out;
   }
 
-  const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "SN"]);
+  const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "SN", "RB", "IRE", "EV"]);
 
   // number is the line (IC "1", bus "32") when the journey has one; otherwise the API repeats the train
   // number there, the same value as name (TGV "009218"). Like the SBB timetable, show only the category
@@ -167,6 +167,41 @@
       return cat + compact.replace(/^[A-Za-z]+/, "");
     }
     return compact;
+  }
+
+  /* -------- Line badges -------- */
+  // The SBB timetable's product badges (white box for S16, red for IC 1, ICE, ...), served by SBB at
+  // https://icons.app.sbb.ch/icons/<name>.svg (catalogue: https://digital.sbb.ch/en/foundation/assets/fpl/).
+  // Like the pictograms they may be used by public transport projects in Switzerland and may not be
+  // changed or recoloured. They exist for train categories only: buses, trams and metros keep the text.
+  // Badges with a line number, for lines 1-99 unless listed
+  const NUMBERED_BADGES = {
+    IC: null, IR: null, RE: null, S: null, SN: null, R: null, RB: null, EV: null,
+    PE: [2, 12, 22, 30, 32, 42, 52, 62, 72, 82, 92],
+    IRE: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  };
+  // Badges for the category alone (trains without a line, such as TGV)
+  const CATEGORY_BADGES = new Set(["BEX", "CNL", "EC", "EN", "EXT", "GEX", "IC", "ICE", "ICN", "IR", "NJ", "OGV",
+                                    "PE", "RE", "S", "RJ", "RJX", "RX", "SN", "TGV", "VAE", "EV", "R", "TER", "RB",
+                                    "IRE"]);
+
+  // Name of the badge for a line as formatLineNumber() writes it (IC1, S16, TGV), or '' to show the text
+  function lineBadge(category, line) {
+    const cat = String(category || "").toUpperCase().trim();
+    if (line === cat) return CATEGORY_BADGES.has(cat) ? cat.toLowerCase() : '';
+    const m = /^([A-Z]+)(\d+)$/.exec(line);
+    if (!m || m[1] !== cat || !(cat in NUMBERED_BADGES)) return '';
+    const n = Number(m[2]);
+    const lines = NUMBERED_BADGES[cat];
+    return (lines ? lines.includes(n) : n >= 1 && n <= 99) ? `${cat.toLowerCase()}-${n}` : '';
+  }
+
+  // The badge, with the text as a fallback if it can't be loaded
+  function lineHtml(c, label) {
+    const text = `<span class="${label} sb-clip"${c.badge ? ' hidden' : ''}>${esc(c.line)}</span>`;
+    if (!c.badge) return text;
+    return `<img class="sb-badge" src="https://icons.app.sbb.ch/icons/${c.badge}.svg" alt="${esc(c.line)}"` +
+      ` onerror="this.nextElementSibling.hidden = false; this.remove()" />${text}`;
   }
 
   /* -------- Connections -------- */
@@ -201,6 +236,7 @@
           // Prefer the API's transfer count; fall back to counting vehicle legs
           transfers: toInt(c?.transfers, Math.max(0, journeys.length - 1))
         };
+        item.badge = lineBadge(item.category, item.line);
         // The connections endpoint has no direct-only parameter, so filter here
         if (CONFIG.directOnly && item.transfers > 0) continue;
         const key = [scheduled.getTime(), item.line, item.fromName, item.toName].join('|');
@@ -273,7 +309,7 @@
       rowsHtml += `
         <tr class="sb-row">
           <td class="col-sym">${getLineSymbol(c.category)}</td>
-          <td class="col-lineno"><span class="${label} sb-clip">${esc(c.line)}</span></td>
+          <td class="col-lineno">${lineHtml(c, label)}</td>
           <td class="col-linie"><span class="${label} sb-ellipsis">${esc(target)}</span></td>
           <td class="col-abfahrt"><span class="${label} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
@@ -298,6 +334,11 @@
   .sb-bold { font-weight: bold; }
   .sb-ellipsis { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sb-clip { display: block; overflow: hidden; white-space: nowrap; }
+  /* Line badges are 59 x 20, sized to the row text (smaller in the narrow views, in their layouts). The S and RE
+     badges are transparent inside, so they sit on white, the background they are drawn for, also in dark mode */
+  .sb-badge { display: block; height: 18px; background: #fff; border-radius: 2px; }
+  .screen--lg .sb-badge { height: 20px; }
+  .col-lineno [hidden] { display: none; }
   /* Like sb-clip, but as wide as its text, so an inverted label hugs it (a changed platform) */
   .sb-fit { display: inline-block; max-width: 100%; overflow: hidden; white-space: nowrap; vertical-align: middle; }
 

@@ -13,3 +13,8 @@ custom_fields:
   route_3_from: ""
   route_3_to: ""
   direct: false
+
+# The line badge URLs in shared.liquid are built at render time (the badge name is filled in by
+# JavaScript), so the literal template URL the linter sees cannot resolve.
+ignored_lint_rules:
+  - image_links_reachable
