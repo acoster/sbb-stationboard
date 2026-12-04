@@ -1,7 +1,7 @@
 <div class="layout layout--col layout--top">
   <!-- Wrapper without padding: the table limit takes its parent's height as the budget, and in the half and quadrant views .layout has 10px padding -->
   <div class="h--full">
-    <table class="table table--condensed sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
+    <table class="table table--condensed sb-table" data-table-limit="true" data-table-overflow-counter="false">
       <thead>
         <tr>
           <!-- Column 1: Transport type – no heading -->
@@ -11,16 +11,18 @@
           <!-- Column 3: Route – visible -->
           <th class="col-linie"><span class="title lg:title--large">Route</span></th>
           <!-- Column 4: Departs – visible -->
-          <th class="col-abfahrt"><span class="title lg:title--large">Departs</span></th>
+          <th class="col-abfahrt"><span class="title lg:title--large"><span class="sb-long">Departs</span><span class="sb-short">Dep.</span></span></th>
           <!-- Column 5: Delay – no heading -->
           <th class="col-delay"></th>
-          <!-- Column 6: Arrives – visible, right-aligned -->
-          <th class="col-arrival"><span class="title lg:title--large">Arrives</span></th>
+          <!-- Column 6: Platform -->
+          <th class="col-platform"><span class="title lg:title--large">Pl.</span></th>
+          <!-- Column 7: Arrives – visible, right-aligned -->
+          <th class="col-arrival"><span class="title lg:title--large"><span class="sb-long">Arrives</span><span class="sb-short">Arr.</span></span></th>
         </tr>
       </thead>
       <tbody id="departures-body">
         <tr>
-          <td colspan="6"><span class="label lg:label--large">Loading…</span></td>
+          <td colspan="7"><span class="label lg:label--large">Loading…</span></td>
         </tr>
       </tbody>
     </table>
@@ -35,22 +37,33 @@
 
 <!-- Layout-specific CSS -->
 <style>
+  /* Keep the platform apart from a delay (the narrow views have no room for the gap) */
+  .table td.col-platform { padding-left: 4px; }
+
   :root { --gap-45: 25px; } /* gap between columns 4 and 5 */
 
   /* Column widths for half horizontal layout */
   .col-sym    { width:5%;  text-align:left; }
   .col-lineno { width:10%; text-align:left; }
-  .col-linie  { width:40%; text-align:left; }
+  .col-linie  { width:34%; text-align:left; }
   .col-abfahrt{ width:15%; text-align:right; padding-right:0 !important; white-space:nowrap; }
-  .col-delay  { width:15%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-delay  { width:13%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-platform{ width:8%; }
   .col-arrival{ width:15%;  text-align:right; padding-right:2px !important; white-space:nowrap; }
-  /* OG portrait (464px wide): narrower delay gap, room for line numbers and the Arrives header */
-  .screen--portrait:not(.screen--lg) .col-sym     { width: 7%; }
-  .screen--portrait:not(.screen--lg) .col-lineno  { width: 14%; }
-  .screen--portrait:not(.screen--lg) .col-linie   { width: 36%; }
-  .screen--portrait:not(.screen--lg) .col-abfahrt { width: 14%; }
-  .screen--portrait:not(.screen--lg) .col-delay   { width: 13%; padding-left: 6px; }
-  .screen--portrait:not(.screen--lg) .col-arrival { width: 16%; }
+  /* OG portrait (460px wide): short headers (Dep./Arr.) and delays (+3, both in shared.liquid), a narrower delay gap, room for
+     line numbers and platforms */
+  .screen--portrait:not(.screen--lg) .col-sym      { width: 7%; }
+  .screen--portrait:not(.screen--lg) .col-lineno   { width: 14%; }
+  .screen--portrait:not(.screen--lg) .col-linie    { width: 33%; }
+  .screen--portrait:not(.screen--lg) .col-abfahrt  { width: 11%; }
+  .screen--portrait:not(.screen--lg) .col-delay    { width: 10%; padding-left: 6px; }
+  .screen--portrait:not(.screen--lg) .col-platform { width: 13%; }
+  .screen--portrait:not(.screen--lg) .col-arrival  { width: 12%; }
+
+  /* X portrait: room for six-character line numbers such as S19093 and platforms such as 43/44 */
+  .screen--lg.screen--portrait .col-lineno   { width: 15%; }
+  .screen--lg.screen--portrait .col-linie    { width: 29%; }
+  .screen--lg.screen--portrait .col-platform { width: 10%; }
 </style>
 
 <script>

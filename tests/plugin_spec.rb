@@ -34,9 +34,20 @@ RSpec.describe 'Swiss transit connections' do
       expect(rows[1]).to have_text('22:14')
     end
 
-    it 'strips leading zeros from line numbers' do
-      row = visible_rows(draw).first
-      expect(cell_text(row, '.col-lineno')).to eq('402')
+    it 'shows the line, not the train number' do
+      expect(visible_rows(draw).first(3).map { cell_text(it, '.col-lineno') }).to eq(%w[32 IR37 IC1])
+    end
+
+    it 'shows only the category for trains without a line' do
+      screen = draw('route_1_from' => '8500010', 'route_1_to' => '8768600')
+      expect(visible_rows(screen).map { cell_text(it, '.col-lineno') }).to eq(%w[TGV TER TGV EC IC61])
+    end
+
+    it 'shows the platform, inverted when it has changed, and none at stops without one' do
+      rows = visible_rows(draw)
+      expect(rows.first(4).map { cell_text(it, '.col-platform') }).to eq(['', '43/44', '14', '7CD'])
+      expect(rows[2]).to have_css('.col-platform .label--inverted')
+      expect(rows[1]).to have_no_css('.col-platform .label--inverted')
     end
 
     it 'shows delays, short in the narrow views' do
@@ -100,6 +111,41 @@ RSpec.describe 'Swiss transit connections' do
       end
     end
 
+    TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.product(TRMNLP::Testing::PUBLISHABLE_RECIPE_SCREENS).each do |view, screen|
+      it "draws six-character line numbers and platforms whole in the #{view} view on #{TRMNLP::Testing.screen_name(screen)}" do
+        page = draw(view:, **screen, 'route_1_to' => '8503110')
+        clipped = page.evaluate(<<~JS)
+          [...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent)
+            .flatMap(r => [...r.querySelectorAll('.col-lineno .sb-clip, .col-platform .sb-clip')])
+            .filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)
+        JS
+        expect(clipped).to be_empty
+      end
+    end
+
+    ROW_HEIGHT = "document.querySelector('tr.sb-row').getBoundingClientRect().height"
+
+    TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.product([{ device: 'og_plus' }, { device: 'v2', orientation: :portrait }])
+                                           .each do |view, screen|
+      it "keeps rows at their height with few connections in the #{view} view on #{TRMNLP::Testing.screen_name(screen)}" do
+        few = draw(view:, **screen, 'route_1_to' => '8503110').evaluate(ROW_HEIGHT)
+        many = draw(view:, **screen).evaluate(ROW_HEIGHT)
+        expect(few).to be_within(1).of(many)
+      end
+    end
+
+    # The narrow views give the route less room on X portrait, where they also show the platform
+    %w[full half_horizontal].each do |view|
+      it "draws route names whole in the #{view} view on X portrait" do
+        page = draw(view:, device: 'v2', orientation: :portrait, 'route_1_to' => '8503110')
+        cut = page.evaluate(<<~JS)
+          [...document.querySelectorAll('tr.sb-row .col-linie .sb-ellipsis')]
+            .filter(s => s.offsetParent && s.scrollWidth > s.clientWidth).map(s => s.textContent)
+        JS
+        expect(cut).to be_empty
+      end
+    end
+
     %w[full half_horizontal half_vertical quadrant].each do |view|
       it "keeps the #{view} view inside its bounds on OG portrait" do
         expect(draw(view:, orientation: :portrait)).to have_no_overflow
@@ -107,19 +153,27 @@ RSpec.describe 'Swiss transit connections' do
     end
   end
 
-  describe 'narrow views on OG portrait' do
+  describe 'narrow views' do
     %w[half_vertical quadrant].each do |view|
-      it "drops the icon column and shortens the headers in #{view}" do
-        screen = draw(view:, orientation: :portrait)
-        expect(shown?(screen, 'th .sb-short')).to be(true)
-        expect(shown?(screen, 'th .sb-long')).to be(false)
+      it "drop the icon column and show the platform in #{view}" do
+        screen = draw(view:)
         expect(shown?(screen, 'td.col-sym')).to be(false)
+        expect(shown?(screen, 'td.col-platform')).to be(true)
+        expect(shown?(screen, 'th .sb-long')).to be(true)
       end
 
-      it "keeps the icons and full headers in #{view} on X portrait" do
+      it "shorten the headers and keep the platform in #{view} on X portrait" do
         screen = draw(view:, device: 'v2', orientation: :portrait)
-        expect(shown?(screen, 'th .sb-long')).to be(true)
-        expect(shown?(screen, 'td.col-sym img')).to be(true)
+        expect(shown?(screen, 'th .sb-short')).to be(true)
+        expect(shown?(screen, 'th .sb-long')).to be(false)
+        expect(shown?(screen, 'td.col-platform')).to be(true)
+      end
+
+      it "shorten the headers and drop the platform in #{view} on OG portrait" do
+        screen = draw(view:, orientation: :portrait)
+        expect(shown?(screen, 'th .sb-short')).to be(true)
+        expect(shown?(screen, 'td.col-sym')).to be(false)
+        expect(shown?(screen, 'td.col-platform')).to be(false)
       end
     end
   end

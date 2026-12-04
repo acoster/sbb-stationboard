@@ -82,7 +82,7 @@
 
   function mapCategoryToGroup(category) {
     const c = String(category || '').toUpperCase();
-    if (["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "D", "RB", "REX"].includes(c)) return "train";
+    if (["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "D", "RB", "REX", "TER", "IRE", "EN", "NJ"].includes(c)) return "train";
     if (["T", "TRAM"].includes(c)) return "tram";
     if (["BUS", "B", "NFB", "SN"].includes(c)) return "bus";
     if (["BAT", "SHIP", "BOAT", "FERRY"].includes(c)) return "ship";
@@ -136,14 +136,19 @@
     return out;
   }
 
-  const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "SN"]);
+  const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "SN"]);
 
-  function formatLineNumber(category, number) {
+  // number is the line (IC "1", bus "32") when the journey has one; otherwise the API repeats the train
+  // number there, the same value as name (TGV "009218"). Like the SBB timetable, show only the category
+  // then. TGV numbers that differ from the train number ("071B") are internal SNCF codes, so TGV never
+  // shows a number.
+  function formatLineNumber(category, number, trainNumber) {
     const cat = String(category || "").toUpperCase().trim();
     const num = String(number || "").trim();
-    if (!num) return cat;
-    // Numeric line numbers can come with leading zeros (e.g. bus "000402" is line 402)
-    const compact = num.replace(/\s+/g, "").replace(/^0+(?=\d)/, "");
+    if (!num || num === String(trainNumber || "").trim() || cat === "TGV") return cat;
+    // Numbers come padded with zeros, also after a category written in front: bus "000402" is 402,
+    // TGV "009218" is 9218, "ICE 0073" is ICE73
+    const compact = num.replace(/\s+/g, "").replace(/^([A-Za-z]*)0+(?=\d)/, "$1");
     if (CATEGORY_PREFIX_SET.has(cat)) {
       if (compact.toUpperCase().startsWith(cat)) return compact;
       return cat + compact.replace(/^[A-Za-z]+/, "");
@@ -174,7 +179,10 @@
           actual: prognosis || scheduled,
           arrival,
           category: journey.category || '',
-          line: formatLineNumber(journey.category, journey.number),
+          line: formatLineNumber(journey.category, journey.number, journey.name),
+          // Platform of the first leg, the expected one when it has changed; most bus and tram stops have none
+          platform: String(c?.from?.platform || '').trim(),
+          newPlatform: String(c?.from?.prognosis?.platform || '').trim(),
           fromName: c?.from?.station?.name || route.from,
           toName: c?.to?.station?.name || route.to,
           // Prefer the API's transfer count; fall back to counting vehicle legs
@@ -194,12 +202,12 @@
   /* -------- Main Rendering Function -------- */
   // maxRows caps the rows rendered; the table's data-table-limit then hides the ones that don't fit.
   // labelClasses are optional extra Framework classes for every label, e.g. 'lg:label--large'.
-  // options.shortDelay shows delays as "+3" instead of "+3 min" (narrow layouts).
+  // options.shortDelay shows delays as "+3" instead of "+3 min" (narrow layouts); OG portrait always does.
   function renderDepartures(maxRows, labelClasses, options = {}) {
     const tbody = document.getElementById('departures-body');
     const label = labelClasses ? `label ${labelClasses}` : 'label';
     const message = text =>
-      `<tr><td colspan="6"><span class="${label}">${esc(text)}</span></td></tr>`;
+      `<tr><td colspan="7"><span class="${label}">${esc(text)}</span></td></tr>`;
 
     if (!CONFIG.routes.some(r => !isBlank(r.from) && !isBlank(r.to))) {
       tbody.innerHTML = message('No route configured.');
@@ -235,8 +243,15 @@
       let delayHtml = '';
       if (delayMinutes !== 0) {
         const sign = delayMinutes > 0 ? '+' : '';
-        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : ' min'}</span>`;
+        delayHtml = `<span class="${label} label--inverted sb-bold">${sign}${delayMinutes}${options.shortDelay ? '' : '<span class="sb-unit"> min</span>'}</span>`;
       }
+
+      // A changed platform is shown inverted, like a delay
+      const platformChanged = c.newPlatform && c.newPlatform !== c.platform;
+      const platform = platformChanged ? c.newPlatform : c.platform;
+      const platformHtml = platform
+        ? `<span class="${label}${platformChanged ? ' label--inverted sb-bold' : ''} sb-clip">${esc(platform)}</span>`
+        : '';
 
       let target = cleanTarget(c.toName, hidewords, abbrList);
       if (showOrigin) target = cleanTarget(c.fromName, hidewords, abbrList) + ' – ' + target;
@@ -249,6 +264,7 @@
           <td class="col-linie"><span class="${label} sb-ellipsis">${esc(target)}</span></td>
           <td class="col-abfahrt"><span class="${label} time">${fmt(c.scheduled)}</span></td>
           <td class="col-delay">${delayHtml}</td>
+          <td class="col-platform">${platformHtml}</td>
           <td class="col-arrival"><span class="${label} time">${c.arrival ? fmt(c.arrival) : ''}</span></td>
         </tr>
       `;
@@ -288,9 +304,19 @@
   .table td.col-linie,
   .table td.col-abfahrt,
   .table td.col-delay,
+  .table td.col-platform,
   .table td.col-arrival {
     vertical-align: middle;
   }
+
+  /* Platform: centred under its short header, cut rather than spilling if a value is unusually long */
+  .table th.col-platform,
+  .table td.col-platform {
+    text-align: center !important;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .table th.col-platform .title { display: block; text-align: center; margin: 0; }
 
   /* Long routes and line numbers (e.g. some bus lines) must not spill into the next column */
   .table td.col-linie,
@@ -306,6 +332,8 @@
   .sb-short { display: none; }
   .screen--portrait:not(.screen--lg) .sb-short { display: inline; }
   .screen--portrait:not(.screen--lg) .sb-long { display: none; }
+  /* and "+3" instead of "+3 min" */
+  .screen--portrait:not(.screen--lg) .sb-unit { display: none; }
 
   /* Right-aligned header columns */
   .table th.col-abfahrt,
