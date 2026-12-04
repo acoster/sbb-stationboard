@@ -64,6 +64,16 @@ module Connections
     ] }
   end
 
+  # Long-distance trains from Basel SBB, with numbers as the API sends them: padded with zeros ("009218"),
+  # with a letter after the digits ("071B"), or with the category written in front ("ICE 0073").
+  def basel_to_paris
+    legs = [['TGV', '009218'], ['EC', '000013'], ['ICE', '000073'], ['ICE', 'ICE 0073'], ['TGV', '071B']]
+    { connections: legs.each_with_index.map do |leg, i|
+      connection(from: 'Basel SBB', to: 'Paris Gare de Lyon', departs: "2026-12-03 22:#{10 + (i * 10)}",
+                 arrives: '2026-12-04 01:30', legs: [leg])
+    end }
+  end
+
   BASE = 'https://transport.opendata.ch/v1/connections'
 
   # Mocks for every request the plugin makes: the routes above, and an empty list for the unconfigured
@@ -73,6 +83,7 @@ module Connections
       "#{BASE}?from=8503000&to=8500010*" => { json: zurich_to_basel },
       "#{BASE}?from=8591209&to=8503000*" => { json: hagacker_to_zurich },
       "#{BASE}?from=8503000&to=8503110*" => { json: night_trains },
+      "#{BASE}?from=8500010&to=8768600*" => { json: basel_to_paris },
       "#{BASE}*" => { json: { connections: [] } }
     }
   end

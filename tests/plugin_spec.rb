@@ -39,6 +39,11 @@ RSpec.describe 'Swiss transit connections' do
       expect(cell_text(row, '.col-lineno')).to eq('402')
     end
 
+    it 'formats long-distance line numbers without zeros and with their category' do
+      screen = draw('route_1_from' => '8500010', 'route_1_to' => '8768600')
+      expect(visible_rows(screen).map { cell_text(it, '.col-lineno') }).to eq(%w[TGV9218 EC13 ICE73 ICE73 TGV71B])
+    end
+
     it 'shows delays, short in the narrow views' do
       expect(cell_text(visible_rows(draw)[1], '.col-delay')).to eq('+3 min')
       expect(visible_rows(draw(view: 'quadrant'))[1].find('.col-delay').text).to start_with('+3')
@@ -109,6 +114,28 @@ RSpec.describe 'Swiss transit connections' do
             .filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)
         JS
         expect(clipped).to be_empty
+      end
+    end
+
+    ROW_HEIGHT = "document.querySelector('tr.sb-row').getBoundingClientRect().height"
+
+    TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.product([{ device: 'og_plus' }, { device: 'v2', orientation: :portrait }])
+                                           .each do |view, screen|
+      it "keeps rows at their height with few connections in the #{view} view on #{TRMNLP::Testing.screen_name(screen)}" do
+        few = draw(view:, **screen, 'route_1_to' => '8503110').evaluate(ROW_HEIGHT)
+        many = draw(view:, **screen).evaluate(ROW_HEIGHT)
+        expect(few).to be_within(1).of(many)
+      end
+    end
+
+    TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.each do |view|
+      it "draws route names whole in the #{view} view on X portrait" do
+        page = draw(view:, device: 'v2', orientation: :portrait, 'route_1_to' => '8503110')
+        cut = page.evaluate(<<~JS)
+          [...document.querySelectorAll('tr.sb-row .col-linie .sb-ellipsis')]
+            .filter(s => s.offsetParent && s.scrollWidth > s.clientWidth).map(s => s.textContent)
+        JS
+        expect(cut).to be_empty
       end
     end
 

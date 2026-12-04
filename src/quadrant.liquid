@@ -1,7 +1,7 @@
 <div class="layout layout--col layout--top">
   <!-- Wrapper without padding: the table limit takes its parent's height as the budget, and in the half and quadrant views .layout has 10px padding -->
   <div class="h--full">
-    <table class="table table--condensed table--compact sb-table h--full" data-table-limit="true" data-table-overflow-counter="false">
+    <table class="table table--condensed table--compact sb-table" data-table-limit="true" data-table-overflow-counter="false">
       <thead>
         <tr>
           <!-- Column 1: Transport type – no heading -->
@@ -51,6 +51,9 @@
   .screen--portrait .col-abfahrt { width: 17%; }
   .screen--portrait .col-delay   { width: 12%; padding-left: 2px; }
   .screen--portrait .col-arrival { width: 17%; }
+  /* X portrait has room for S19093 in 20%, which leaves the route its full width */
+  .screen--lg.screen--portrait .col-lineno { width: 20%; }
+  .screen--lg.screen--portrait .col-linie  { width: 34%; }
 </style>
 
 <script>

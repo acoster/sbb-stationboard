@@ -136,14 +136,15 @@
     return out;
   }
 
-  const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "SN"]);
+  const CATEGORY_PREFIX_SET = new Set(["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE", "TGV", "SN"]);
 
   function formatLineNumber(category, number) {
     const cat = String(category || "").toUpperCase().trim();
     const num = String(number || "").trim();
     if (!num) return cat;
-    // Numeric line numbers can come with leading zeros (e.g. bus "000402" is line 402)
-    const compact = num.replace(/\s+/g, "").replace(/^0+(?=\d)/, "");
+    // Numbers come padded with zeros, also after a category written in front: bus "000402" is 402,
+    // TGV "009218" is 9218, "ICE 0073" is ICE73
+    const compact = num.replace(/\s+/g, "").replace(/^([A-Za-z]*)0+(?=\d)/, "$1");
     if (CATEGORY_PREFIX_SET.has(cat)) {
       if (compact.toUpperCase().startsWith(cat)) return compact;
       return cat + compact.replace(/^[A-Za-z]+/, "");
