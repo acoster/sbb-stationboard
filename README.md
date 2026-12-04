@@ -8,7 +8,7 @@ A TRMNL e-ink display plugin showing the next live connections for up to three r
 - **Multiple layout variants** - optimized for full screen, half screen (horizontal/vertical), and quadrant displays
 - **One merged list** - connections from all routes are combined and sorted by departure time
 - **Delay tracking** - displays real-time delay information
-- **Customizable display** - abbreviate station names, hide words, optional color mode
+- **Customizable display** - abbreviate station names, hide words
 - **Icon-based transport types** - visual indicators for trains, trams, buses, ships, and cable cars
 
 ## Installation
@@ -80,14 +80,12 @@ Station names also work, but they are matched loosely and are passed into the UR
 | **Min Departure Offset** | Hide departures less than N minutes away | `10` |
 | **Hide Words** | Remove words from station names | `Zürich, Bahnhof` |
 | **Abbreviations** | Shorten station names | `Bahnhof=Bhf.` |
-| **Cableway Icon** | Preferred icon for cable cars | `Gondola` or `Funicular` |
-| **Color** | Switch: blue transport icons (for color displays) | on / off |
 
 ### What a Row Shows
 
-- Transport icon and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`)
+- Pictogram and line of the first vehicle you board (e.g. `S12`, `IR36`, `2`; only the category, such as `TGV`, for trains without a line). The full and half horizontal views show the pictogram
 - The route ("Route" column): your destination, prefixed with the origin when routes start at different stations, and with the number of changes if any
-- Scheduled departure, delay, and arrival at your destination (the forecast arrival when the API has one)
+- Scheduled departure, delay, platform (inverted when it has changed), and arrival at your destination (the forecast arrival when the API has one)
 
 **Abbreviate station names:**
 ```
@@ -169,7 +167,7 @@ Preview locally with `trmnlp serve` (http://localhost:4567; sample routes in `.t
 - **Original Author:** David M. ([Instagram](https://www.instagram.com/david_meury/), [GitHub](https://github.com/notaprogrammer-alt))
 - **Updated by:** Jens-Christian Fischer - Refactored for polling, code optimization
 - **Data Source:** [Swiss OpenData Transport](https://transport.opendata.ch)
-- **Icons:** [Icons8](https://icons8.com)
+- **Pictograms:** Swiss public transport pictograms from [SBB](https://digital.sbb.ch/en/foundation/assets/pictos/), used under their [rights of use](https://digital.sbb.ch/en/foundation/brand/copyrights/) for public transport projects in Switzerland
 
 ## Resources
 

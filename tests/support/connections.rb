@@ -84,6 +84,18 @@ module Connections
     end }
   end
 
+  # One connection for each kind of vehicle, with the categories the API uses (GB gondola, PB aerial
+  # cableway, FUN funicular, CC cog railway, M metro, BAT ship).
+  MODES = { 'IC' => 'train', 'T' => 'tram', 'B' => 'bus', 'EV' => 'bus', 'M' => 'metro', 'BAT' => 'ship',
+            'FUN' => 'funicular', 'CC' => 'cog', 'PB' => 'cableway', 'GB' => 'gondola', 'SL' => 'chairlift' }.freeze
+
+  def every_mode
+    { connections: MODES.keys.each_with_index.map do |category, i|
+      connection(from: 'Luzern', to: 'Pilatus Kulm', departs: "2026-12-03 22:#{10 + (i * 4)}",
+                 arrives: '2026-12-03 23:59', legs: [[category, (i + 1).to_s, "00#{i}"]])
+    end }
+  end
+
   BASE = 'https://transport.opendata.ch/v1/connections'
 
   # Mocks for every request the plugin makes: the routes above, and an empty list for the unconfigured
@@ -94,6 +106,7 @@ module Connections
       "#{BASE}?from=8591209&to=8503000*" => { json: hagacker_to_zurich },
       "#{BASE}?from=8503000&to=8503110*" => { json: night_trains },
       "#{BASE}?from=8500010&to=8768600*" => { json: basel_to_paris },
+      "#{BASE}?from=8505000&to=8508456*" => { json: every_mode },
       "#{BASE}*" => { json: { connections: [] } }
     }
   end
