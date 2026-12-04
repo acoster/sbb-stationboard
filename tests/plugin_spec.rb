@@ -100,6 +100,18 @@ RSpec.describe 'Swiss transit connections' do
       end
     end
 
+    TRMNLP::Testing::PUBLISHABLE_RECIPE_VIEWS.product(TRMNLP::Testing::PUBLISHABLE_RECIPE_SCREENS).each do |view, screen|
+      it "draws six-character line numbers whole in the #{view} view on #{TRMNLP::Testing.screen_name(screen)}" do
+        page = draw(view:, **screen, 'route_1_to' => '8503110')
+        clipped = page.evaluate(<<~JS)
+          [...document.querySelectorAll('tr.sb-row')].filter(r => r.offsetParent)
+            .map(r => r.querySelector('.col-lineno .sb-clip'))
+            .filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)
+        JS
+        expect(clipped).to be_empty
+      end
+    end
+
     %w[full half_horizontal half_vertical quadrant].each do |view|
       it "keeps the #{view} view inside its bounds on OG portrait" do
         expect(draw(view:, orientation: :portrait)).to have_no_overflow
@@ -107,7 +119,7 @@ RSpec.describe 'Swiss transit connections' do
     end
   end
 
-  describe 'narrow views on OG portrait' do
+  describe 'narrow views in portrait' do
     %w[half_vertical quadrant].each do |view|
       it "drops the icon column and shortens the headers in #{view}" do
         screen = draw(view:, orientation: :portrait)
@@ -116,10 +128,10 @@ RSpec.describe 'Swiss transit connections' do
         expect(shown?(screen, 'td.col-sym')).to be(false)
       end
 
-      it "keeps the icons and full headers in #{view} on X portrait" do
+      it "drops the icon column but keeps the full headers in #{view} on X portrait" do
         screen = draw(view:, device: 'v2', orientation: :portrait)
         expect(shown?(screen, 'th .sb-long')).to be(true)
-        expect(shown?(screen, 'td.col-sym img')).to be(true)
+        expect(shown?(screen, 'td.col-sym')).to be(false)
       end
     end
   end

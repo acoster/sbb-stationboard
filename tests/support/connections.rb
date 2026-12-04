@@ -52,6 +52,18 @@ module Connections
     ] }
   end
 
+  # Night trains from Zürich HB, whose six-character line numbers (S19093) are the longest in the data.
+  def night_trains
+    { connections: [
+      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:24', arrives: '2026-12-03 23:08',
+                 legs: [%w[S 19093]]),
+      connection(from: 'Zürich HB', to: 'Jona', departs: '2026-12-03 22:24', arrives: '2026-12-03 23:04',
+                 legs: [%w[S 19093]]),
+      connection(from: 'Zürich HB', to: 'Rapperswil SG', departs: '2026-12-03 22:39', arrives: '2026-12-03 23:22',
+                 legs: [%w[S 16]])
+    ] }
+  end
+
   BASE = 'https://transport.opendata.ch/v1/connections'
 
   # Mocks for every request the plugin makes: the routes above, and an empty list for the unconfigured
@@ -60,6 +72,7 @@ module Connections
     {
       "#{BASE}?from=8503000&to=8500010*" => { json: zurich_to_basel },
       "#{BASE}?from=8591209&to=8503000*" => { json: hagacker_to_zurich },
+      "#{BASE}?from=8503000&to=8503110*" => { json: night_trains },
       "#{BASE}*" => { json: { connections: [] } }
     }
   end
