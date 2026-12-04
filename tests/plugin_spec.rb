@@ -114,6 +114,32 @@ RSpec.describe 'Swiss transit connections' do
     end
   end
 
+  # The mocks answer whatever fields the URL asks for, so check the polling URLs themselves: one per route,
+  # each asking for every field the plugin reads. A broken fields[] parameter makes the API drop that field.
+  describe 'polling' do
+    FIELDS = %w[
+      connections/from/departure connections/from/prognosis/departure connections/from/station/name
+      connections/from/platform connections/from/prognosis/platform connections/to/station/name
+      connections/to/arrival connections/to/prognosis/arrival connections/transfers
+      connections/sections/journey/category connections/sections/journey/number connections/sections/journey/name
+    ].freeze
+    URLS = YAML.load_file(File.join(__dir__, '..', 'src', 'settings.yml'))['polling_url'].lines.map(&:strip)
+
+    it 'polls one URL per route' do
+      expect(URLS.size).to eq(3)
+      URLS.each_with_index { |url, i| expect(url).to include("from={{route_#{i + 1}_from}}&to={{route_#{i + 1}_to}}") }
+    end
+
+    URLS.each_with_index do |url, i|
+      it "asks for exactly the fields the plugin reads for route #{i + 1}" do
+        params = url.split('?', 2).last.split('&')
+        fields = params.filter_map { it.delete_prefix('fields[]=') if it.start_with?('fields[]=') }
+        expect(params - params.grep(/\A(from|to|limit)=/)).to all(match(%r{\Afields\[\]=connections/[a-z/]+\z}))
+        expect(fields).to match_array(FIELDS)
+      end
+    end
+  end
+
   describe 'fitting the screen' do
     it 'shows more connections on X than on OG' do
       expect(visible_row_count(draw(device: 'v2'))).to be > visible_row_count(draw)

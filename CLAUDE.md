@@ -131,6 +131,7 @@ Values are inserted into the polling URL as-is (not URL-encoded), so names with 
 
 3. Preview locally with `trmnlp serve` (sample settings in `.trmnlp.yml`) and run `trmnlp lint` and `trmnlp test`; trmnlp needs Ruby 4.0+ or Docker
    - Tests live in `tests/plugin_spec.rb` (RSpec, rendered in Firefox with mocked APIs and a frozen clock); `tests/support/connections.rb` holds the canned API answers and the clock (21:55 in Zurich)
+   - The mocks answer whatever `fields[]` the URL asks for, so a spec checks the polling URLs in `settings.yml` themselves: add new fields there and to `FIELDS` in the spec
    - `it_behaves_like 'a publishable recipe'` draws every view on OG, OG portrait, X and X portrait and checks for page errors, overlapping or cut text and dark mode; the other specs check content (line numbers, delays, filters) and layout (row counts, OG portrait headers)
    - `trmnlp test --report report` writes a page with every screen drawn (`report/` is git-ignored); CI runs the tests on every PR and uploads that report
 4. Merging to `main` deploys via `.github/workflows/trmnl.yml` (`trmnlp push --force`, `TRMNL_API_KEY` secret) once lint and tests pass
